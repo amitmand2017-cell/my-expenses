@@ -95,7 +95,8 @@ tr.header td{background:var(--accent);color:#fff}
 .equation{margin:14px 0;padding:14px;border-radius:14px;background:var(--bg);font-size:22px;font-weight:700}
 .equation div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:4px 0}
 .equation div:last-child{border-top:2px solid var(--line);margin-top:4px;padding-top:8px}
-.green{color:#248a3d}.red{color:#d70015}
+:root{--in:#16a34a;--out:#dc2626}
+.green{color:var(--in)}.red{color:var(--out)}
 .chart{position:relative;height:230px}
 .legend{list-style:none;margin-top:12px}
 .legend li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:.5px solid var(--line);font-size:15px}
@@ -113,7 +114,6 @@ input[type=search]{width:100%;min-height:48px;font:inherit;padding:10px 12px;mar
 dialog{margin:auto auto 0;width:100%;max-width:600px;border:0;border-radius:18px 18px 0 0;background:var(--card);color:var(--text);padding:20px 16px calc(env(safe-area-inset-bottom) + 16px)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 .btn.danger{background:var(--bg);color:#ff3b30}
-@media (prefers-color-scheme:dark){.green{color:#30d158}.red{color:#ff453a}}
 .progress{height:12px;margin:14px 0 8px;border-radius:6px;background:var(--bg);overflow:hidden}
 .progress div{height:100%;border-radius:6px;background:#30d158}
 .items{list-style:none}
@@ -222,7 +222,7 @@ body.has-fab{padding-bottom:calc(env(safe-area-inset-bottom) + 144px)}
 #householdBody input[type=text]{width:100%;min-height:48px;font:inherit;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
 /* ---------- ליטוש: ניגודיות, ספרות אחידות, היררכיה ---------- */
 :root{--muted:#5b5b60;--accent:#0060df;--fill:#0060df}
-@media (prefers-color-scheme:dark){:root{--muted:#a1a1a8;--accent:#4da3ff;--fill:#0a66d6}.green{color:#30d158}.red{color:#ff6961}}
+@media (prefers-color-scheme:dark){:root{--muted:#a1a1a8;--accent:#4da3ff;--fill:#0a66d6}:root{--in:#4ade80;--out:#f87171}}
 body{font-variant-numeric:tabular-nums}
 .btn,#advisorOpen,#chatSend,.msg.user,tr.header td{background:var(--fill)}
 .btn.secondary,.btn.danger{background:var(--bg)}
@@ -256,6 +256,14 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
   #tab-transactions,#tab-import,#tab-goals{max-width:600px;margin:0 auto}
   #dashboard[hidden]{display:none}
 }
+/* כסף נכנס ירוק, כסף יוצא אדום */
+#cashOpen,.budget .progress div.out,.top-row .progress span,.top-row .progress span.over{background:#dc2626}
+.budget .progress div{background:#16a34a}
+.budget .progress div.over{background:#dc2626}
+#cashCategories button,.actions button.expense,.btn.expense{background:#dc2626;color:#fff}
+.stats button[data-sheet=income] small{color:var(--in)}
+.stats button[data-sheet=expense] small{color:var(--out)}
+.btn.secondary.expense{color:var(--out)}
 </style>
 </head>
 <body>
@@ -1027,7 +1035,7 @@ function renderAccounts() {
     else {
       // נקרא ישירות מתוך הלחיצה, אחרת Safari לא פותח את בורר הקבצים
       actions.append(Object.assign(el('button', a.type === 'cash' ? tr('הוספת הוצאה', 'Add expense') : tr('חיבור מחדש', 'Reconnect')),
-        { type: 'button', onclick: () => adapterFor(a).reconnect(a) }));
+        { type: 'button', className: a.type === 'cash' ? 'expense' : '', onclick: () => adapterFor(a).reconnect(a) }));
       button(tr('רענון', 'Force refresh'), async () => setStatus(tr('הנתונים נטענו מחדש מהמכשיר', 'Reloaded from this device')));
       if (a.type !== 'cash') button(tr('העברה לארכיון', 'Archive'), () => AccountRepository.update(a.id, { archived: true }));
     }
@@ -1126,7 +1134,7 @@ let month = new Date().toLocaleDateString('en-CA').slice(0, 7);
 let listLimit = 100;
 let editing = null;
 let charts = [];
-const COLORS = ['#0a84ff', '#ff9f0a', '#30d158', '#ff453a', '#bf5af2', '#64d2ff', '#ffd60a', '#ff375f', '#5e5ce6', '#ac8e68', '#8e8e93'];
+const COLORS = ['#0a84ff', '#ff9f0a', '#0ea5e9', '#ff453a', '#bf5af2', '#64d2ff', '#ffd60a', '#ff375f', '#5e5ce6', '#ac8e68', '#8e8e93'];
 const whole = formatter({ maximumFractionDigits: 0 });
 
 const shiftMonth = (m, delta) => {
@@ -1302,7 +1310,7 @@ function renderOverview() {
     const dot = document.createElement('i');
     dot.style.background = color(category);
     const name = Object.assign(document.createElement('span'), { textContent: categoryLabel(category) });
-    const sum = Object.assign(document.createElement('b'), { textContent: whole.format(value) });
+    const sum = Object.assign(document.createElement('b'), { textContent: whole.format(value), className: 'red' });
     const pct = Object.assign(document.createElement('em'), { textContent: Math.round(value / t.expense * 100) + '%', className: 'muted' });
     li.append(dot, name, sum, pct);
     return li;
@@ -1327,8 +1335,8 @@ function renderOverview() {
     data: {
       labels: months.map(m => monthLabel(m, 'short')),
       datasets: [
-        { label: tx('הכנסות'), data: history.map(h => h.income), backgroundColor: '#30d158', borderRadius: 5 },
-        { label: tx('הוצאות'), data: history.map(h => h.expense), backgroundColor: '#ff453a', borderRadius: 5 }
+        { label: tx('הכנסות'), data: history.map(h => h.income), backgroundColor: '#16a34a', borderRadius: 5 },
+        { label: tx('הוצאות'), data: history.map(h => h.expense), backgroundColor: '#dc2626', borderRadius: 5 }
       ]
     },
     options: {
@@ -1351,7 +1359,7 @@ function renderTop(t) {
     const over = limit > 0 && spent > limit;
     const row = Object.assign(document.createElement('button'), { type: 'button', className: 'top-row', onclick: () => editBudget(category) });
     const head = el('span', '', 'head');
-    head.append(el('strong', categoryLabel(category)), el('b', whole.format(spent)));
+    head.append(el('strong', categoryLabel(category)), el('b', whole.format(spent), 'red'));
     const track = el('span', '', 'progress');
     const bar = el('span', '', over ? 'over' : '');
     bar.style.width = (limit > 0 ? Math.min(100, spent / limit * 100) : 0) + '%';
@@ -1385,7 +1393,7 @@ function renderRecent() {
     const row = Object.assign(document.createElement('button'), { type: 'button', className: 'row', onclick: () => openEditor(x) });
     const text = el('div');
     text.append(el('strong', x.title || tr('ללא תיאור', 'No description')), el('span', `${dayLabel(x.date)} · ${categoryLabel(x.category)}`, 'muted'));
-    row.append(text, el('b', (x.amount > 0 ? '+' : '') + money.format(x.amount), x.amount > 0 ? 'green' : ''));
+    row.append(text, el('b', (x.amount > 0 ? '+' : '') + money.format(x.amount), x.amount > 0 ? 'green' : 'red'));
     return row;
   }));
 }
@@ -1451,6 +1459,7 @@ function renderList() {
 
 function openEditor(item) {
   editing = item;
+  $('editInfo').className = item.amount > 0 ? 'green' : 'red';
   $('editTitle').textContent = item.title || tr('ללא תיאור', 'No description');
   $('editInfo').textContent = `${dayLabel(item.date)} · ${item.amount > 0 ? tr('הכנסה', 'Income') : tr('הוצאה', 'Expense')} ${money.format(Math.abs(item.amount))}`;
   $('editCategory').replaceChildren(...allCategories().map(c => new Option(categoryLabel(c), c)));
@@ -1864,6 +1873,7 @@ function updateSample() {
     tr('כך ייקלטו הראשונות:', "The first rows will be read like this:");
   fillTable($('sample'), parsed ? parsed.items.slice(0, 3).map(x =>
     [x.date.split('-').reverse().join('/'), x.title, (x.amount > 0 ? tr('הכנסה ', "Income ") : tr('הוצאה ', "Expense ")) + money.format(Math.abs(x.amount)), x.category]) : []);
+  [...$('sample').rows].forEach((row, i) => { row.cells[2].className = parsed.items[i].amount > 0 ? 'green' : 'red'; });
   $('runImport').disabled = !(parsed && parsed.items.length);
 }
 
@@ -2029,7 +2039,7 @@ function listItem(title, detail, value) {
   const li = document.createElement('li');
   const text = document.createElement('div');
   text.append(title, Object.assign(document.createElement('small'), { textContent: detail }));
-  li.append(text, Object.assign(document.createElement('b'), { textContent: value }));
+  li.append(text, Object.assign(document.createElement('b'), { textContent: value, className: 'red' }));
   return li;
 }
 
@@ -2173,9 +2183,13 @@ $('clearData').addEventListener('click', async () => {
 const el = (tag, text = '', className = '') =>
   Object.assign(document.createElement(tag), { textContent: text, className });
 
-function itemList(list, detail, value) {
+function itemList(list, detail, value, tone = x => x.amount) {
   const ul = el('ul', '', 'items');
-  ul.append(...list.map(x => listItem(x.title || tr('ללא תיאור', "No description"), detail(x), value(x))));
+  ul.append(...list.map(x => {
+    const li = listItem(x.title || tr('ללא תיאור', "No description"), detail(x), value(x));
+    li.lastChild.className = tone(x) > 0 ? 'green' : 'red';
+    return li;
+  }));
   return ul;
 }
 
@@ -2202,7 +2216,7 @@ function expenseSheet(m, t) {
   const categories = [...t.byCategory].sort((a, b) => b[1] - a[1]).map(([category, total]) => {
     const details = el('details');
     const head = el('summary');
-    head.append(el('span', tx(category)), el('b', `${money.format(total)} · ${Math.round(total / t.expense * 100)}%`));
+    head.append(el('span', tx(category)), el('b', `${money.format(total)} · ${Math.round(total / t.expense * 100)}%`, 'red'));
     details.append(head, itemList(list.filter(x => x.category === category),
       x => tr(`${dayLabel(x.date)} · ${x.isOneTime ? 'חד-פעמי' : x.isFixed ? 'קבועה' : 'שוטף'}`, `${dayLabel(x.date)} · ${x.isOneTime ? 'One-time' : x.isFixed ? 'Fixed' : 'Running'}`),
       x => money.format(-x.amount)));
@@ -2246,7 +2260,7 @@ function netSheet(m, t) {
     equation,
     el('p', verdict),
     ...(advice ? [el('p', advice, 'muted')] : []),
-    sheetButton(tr('לפירוט ההוצאות', "Expense details"), () => openSheetView('expense')),
+    sheetButton(tr('לפירוט ההוצאות', "Expense details"), () => openSheetView('expense'), 'btn expense'),
     sheetButton(tr('התייעץ ביועץ האישי', "Ask the advisor"), () => { $('sheet').close(); $('advisorOpen').click(); }, 'btn secondary')
   ];
 }
@@ -2410,13 +2424,13 @@ function renderSafe() {
 function safeSheet() {
   const r = cashflowResult(), c = settings.cashflow, variableMode = c.mode === 'variable';
   const equation = el('div', '', 'equation');
-  for (const [label, value] of [
-    [tr('הכנסה', 'Income'), r.income], [tr('פחות קבועות', 'Minus fixed bills'), r.fixed],
-    [tr('פחות משתנות', 'Minus variable spent'), r.variable], [tr('פחות רזרבות', 'Minus reserves'), r.reserves],
-    [tr('= נשאר', '= Remaining'), r.remaining]
+  for (const [label, value, tone] of [
+    [tr('הכנסה', 'Income'), r.income, 'green'], [tr('פחות קבועות', 'Minus fixed bills'), r.fixed, 'red'],
+    [tr('פחות משתנות', 'Minus variable spent'), r.variable, 'red'], [tr('פחות רזרבות', 'Minus reserves'), r.reserves, ''],
+    [tr('= נשאר', '= Remaining'), r.remaining, r.remaining < 0 ? 'red' : 'green']
   ]) {
     const row = el('div');
-    row.append(el('span', label), el('b', shekels(value)));
+    row.append(el('span', label), el('b', shekels(value), tone));
     equation.append(row);
   }
   const source = r.incomeSource === 'salary' ? tr('המשכורת שהגדרתם', 'Your configured salary') :
@@ -2425,11 +2439,13 @@ function safeSheet() {
   const reserveRule = variableMode ? tr(`${c.reservePct}% מההכנסה (מס וחיסכון)`, `${c.reservePct}% of income (tax and savings)`) :
     tr('יעד החיסכון החודשי (בטאב "יעדים")', 'Monthly savings goal (under Goals)');
   const group = (label, total, items) => {
+    // בפירוט הזה הוצאה נשמרת כמספר חיובי, ולכן הכיוון הפוך
+    const sign = items === r.incomeItems ? 1 : -1;
     const details = el('details'), head = el('summary');
-    head.append(el('span', label), el('b', shekels(total)));
+    head.append(el('span', label), el('b', shekels(total), sign * total < 0 ? 'red' : 'green'));
     details.append(head, itemList(items,
       x => dayLabel(x.date) + (x.pending ? tr(' · צפוי, עוד לא ירד', ' · expected, not charged yet') : x.amount < 0 && items !== r.incomeItems ? tr(' · זיכוי', ' · refund') : ''),
-      x => shekels(x.amount)));
+      x => shekels(x.amount), x => sign * x.amount));
     return details;
   };
 
@@ -2817,21 +2833,21 @@ function renderHousehold() {
 function sharedSheet() {
   const r = sharedResult(), h = settings.household, a = Math.round(shareOfA(h) * 100);
   const equation = el('div', '', 'equation');
-  const line = (label, value) => {
+  const line = (label, value, tone = '') => {
     const row = el('div');
-    row.append(el('span', label), el('b', value));
+    row.append(el('span', label), el('b', value, tone));
     equation.append(row);
   };
-  line(tr('שולם על ידי שניכם', 'Paid by the two of you'), shekels(r.pool));
+  line(tr('שולם על ידי שניכם', 'Paid by the two of you'), shekels(r.pool), 'red');
   for (const [id, share, pct] of [['a', r.shareA, a], ['b', r.shareB, 100 - a]]) {
-    line(tr(`${memberName(id)}: שילם/ה`, `${memberName(id)} paid`), shekels(r.paid[id]));
-    line(tr(`${memberName(id)}: החלק (${pct}%)`, `${memberName(id)}'s share (${pct}%)`), shekels(share));
+    line(tr(`${memberName(id)}: שילם/ה`, `${memberName(id)} paid`), shekels(r.paid[id]), 'red');
+    line(tr(`${memberName(id)}: החלק (${pct}%)`, `${memberName(id)}'s share (${pct}%)`), shekels(share), 'red');
   }
   line(tr('התוצאה', 'Result'), owes(r.net));
   const done = h.settled[month];
   const groups = OWNERS.filter(id => r.items[id].length).map(id => {
     const details = el('details'), head = el('summary');
-    head.append(el('span', memberName(id)), el('b', shekels(r.paid[id])));
+    head.append(el('span', memberName(id)), el('b', shekels(r.paid[id]), 'red'));
     details.append(head, itemList(r.items[id], x => dayLabel(x.date) + ' · ' + categoryLabel(x.category), x => money.format(-x.amount)));
     return details;
   });
@@ -2893,7 +2909,7 @@ function renderBudget() {
     const track = Object.assign(document.createElement('div'), { className: 'progress' });
     const bar = document.createElement('div');
     bar.style.width = Math.min(100, Math.max(0, pct(r.value))) + '%';
-    bar.className = income > 0 && r.gap > 0 ? 'over' : '';
+    bar.className = !r.isSaving ? 'out' : income > 0 && r.gap > 0 ? 'over' : '';
     track.append(bar);
     box.append(head, track);
     return box;

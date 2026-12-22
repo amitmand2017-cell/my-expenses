@@ -65,6 +65,8 @@ tr.header td{background:var(--accent);color:#fff}
 .btn:disabled{opacity:.4}
 .month{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .month button{width:48px;height:48px;border:0;border-radius:50%;background:var(--card);color:var(--accent);font-size:26px}
+.cheer{padding:12px 16px;border-inline-start:4px solid #30d158;font-size:15px}
+.cheer p+p{margin-top:4px}
 .hero{background:linear-gradient(135deg,#0a6cf0,#5e5ce6);color:#fff;text-align:center;padding:24px 16px}
 .hero.negative{background:linear-gradient(135deg,#d70015,#ff453a)}
 .hero .big{font-size:40px}
@@ -145,10 +147,145 @@ body.has-fab{padding-bottom:calc(env(safe-area-inset-bottom) + 144px)}
 #advisor.keyboard .chat-bar{padding-bottom:8px}
 #chatInput{flex:1;min-width:0;min-height:44px;font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--text)}
 #chatSend{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--accent);color:#fff;font-weight:600}
+/* ---------- מסך כניסה: דופק הכסף ---------- */
+#splash{
+  --m1:#6d5dfc; --m2:#2f7bff; --m3:#b36bff; --beat:6s; --glass:rgba(255,255,255,.52); --edge:rgba(255,255,255,.75); --base:#f3f4fa;
+  position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;border:0;border-radius:0;overflow-x:hidden;overflow-y:auto;text-align:center;background:var(--base);color:var(--text);
+  padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 14px);
+  clip-path:circle(150% at var(--px,50%) var(--py,80%));
+}
+#splash[open]{display:flex;flex-direction:column}
+#splash::backdrop{background:transparent}
+#splash[data-mood=calm]{--m1:#12c99b;--m2:#06a8c4;--m3:#6fe3a1;--beat:7s}
+#splash[data-mood=tight]{--m1:#ffb020;--m2:#ff7a45;--m3:#ffd666;--beat:4.5s}
+#splash.leaving{clip-path:circle(0 at var(--px,50%) var(--py,80%));transition:clip-path .55s cubic-bezier(.65,0,.35,1)}
+.aurora{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.aurora i{position:absolute;width:140vmax;height:140vmax;border-radius:50%;opacity:.6;background:radial-gradient(closest-side,var(--c),transparent);animation:drift 16s ease-in-out infinite alternate}
+.aurora i:nth-child(1){--c:var(--m1);top:-75vmax;right:-70vmax}
+.aurora i:nth-child(2){--c:var(--m2);bottom:-85vmax;left:-75vmax;animation-duration:21s;animation-delay:-7s}
+.aurora i:nth-child(3){--c:var(--m3);top:-30vmax;left:-100vmax;opacity:.45;animation-duration:26s;animation-delay:-13s}
+@keyframes drift{to{transform:translate(14vmax,10vmax) scale(1.18)}}
+.glass{
+  position:relative;overflow:hidden;margin:auto;width:100%;max-width:400px;flex:none;padding:18px 18px 16px;border-radius:32px;border:1px solid var(--edge);background:var(--glass);
+  -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
+  box-shadow:0 24px 60px rgba(10,20,50,.18),inset 0 1px 0 var(--edge),inset 0 -18px 40px rgba(255,255,255,.08);
+  animation:rise .7s cubic-bezier(.2,.8,.2,1) both;
+}
+.glass::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(260px circle at var(--x,80%) var(--y,0%),rgba(255,255,255,.35),transparent 65%)}
+.glass>*{position:relative}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px}
+.brand img{width:40px;height:40px;border-radius:10px;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.brand h2{font-size:17px;font-weight:600}
+#splashGreeting{font-size:32px;font-weight:700;line-height:1.2;margin-top:10px}
+.pulse{position:relative;width:min(230px,62vw,30vh);min-width:190px;aspect-ratio:1;margin:12px auto}
+.pulse svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.pulse circle{fill:none;stroke-linecap:round}
+.pulse .track{stroke:var(--text);stroke-opacity:.09;stroke-width:12}
+.pulse .value{stroke:url(#pulseInk);stroke-width:12;stroke-dasharray:var(--fill,0) 100;transition:stroke-dasharray 1.4s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 8px var(--m1))}
+.pulse .flow{stroke:var(--m2);stroke-width:2;stroke-dasharray:1 7;opacity:.8;transform-origin:50% 50%;animation:spin 40s linear infinite}
+.pulse .halo{stroke:var(--m1);stroke-width:2;transform-origin:50% 50%;animation:beat var(--beat) ease-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes beat{0%{transform:scale(.86);opacity:.7}70%,100%{transform:scale(1.18);opacity:0}}
+.pulse-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px}
+.pulse-text b{font-size:clamp(24px,8vw,32px);line-height:1.2;white-space:nowrap}
+.pulse-text span{font-size:13px;color:var(--muted)}
+#splashStatus{font-weight:600;color:var(--text)}
+#splashLine{min-height:44px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.enter{display:block;width:100%;min-height:58px;margin-top:10px;border:0;border-radius:20px;color:#fff;font-size:18px;font-weight:700;background:linear-gradient(135deg,#0a6cf0,#5e5ce6);box-shadow:0 10px 26px rgba(48,80,220,.4),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s ease,box-shadow .15s ease}
+.enter:active{transform:scale(.96);box-shadow:0 4px 12px rgba(48,80,220,.35)}
+.shortcuts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.shortcuts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:62px;padding:6px 2px;border:1px solid var(--edge);border-radius:18px;background:var(--glass);color:var(--text);font-size:12px;transition:transform .15s ease}
+.shortcuts button:active{transform:scale(.93)}
+.shortcuts svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-color-scheme:dark){
+  #splash{--glass:rgba(30,30,40,.42);--edge:rgba(255,255,255,.14);--base:#05060a}
+  .aurora i{opacity:.42}
+  .glass::before{background:radial-gradient(260px circle at var(--x,80%) var(--y,0%),rgba(255,255,255,.12),transparent 65%)}
+}
+@media (prefers-reduced-motion:reduce){#splash,#splash *{animation:none!important;transition:none!important}.pulse .halo{display:none}}
+.banner{margin-bottom:16px;border-inline-start:4px solid var(--accent)}
+.banner.error{border-inline-start-color:#ff3b30}
+.items.accounts li{display:block}
+.badge{display:inline-block;padding:0 8px;border-radius:8px;font-size:12px;font-weight:600;color:#fff;margin-inline-start:6px}
+.badge.synced{background:#1d7a35}.badge.reconnect{background:#b35900}.badge.error{background:#d70015}.badge.archived{background:#6c6c70}
+.actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.actions button,#cashCategories button{min-height:44px;padding:6px 12px;border:0;border-radius:10px;background:var(--bg);color:var(--accent)}
+#cashCategories{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#newAccountName{width:100%;min-height:48px;font:inherit;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+#cashOpen{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 70px);min-height:48px;padding:0 18px;border:0;border-radius:24px;background:#1d7a35;color:#fff;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.safe{display:block;width:100%;border:0;color:var(--text);text-align:center}.safe>*{display:block}
+.filters input[type=date]{width:100%;min-width:0;min-height:44px;font:inherit;font-size:16px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
+#tab-transactions>.actions{margin:0 0 12px}
+#editor input[type=text],#sheetBody input[type=text]{width:100%;min-height:48px;font:inherit;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+#suspects{list-style:none}
+#householdBody input[type=text]{width:100%;min-height:48px;font:inherit;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+/* ---------- ליטוש: ניגודיות, ספרות אחידות, היררכיה ---------- */
+:root{--muted:#5b5b60;--accent:#0060df;--fill:#0060df}
+@media (prefers-color-scheme:dark){:root{--muted:#a1a1a8;--accent:#4da3ff;--fill:#0a66d6}.green{color:#30d158}.red{color:#ff6961}}
+body{font-variant-numeric:tabular-nums}
+.btn,#advisorOpen,#chatSend,.msg.user,tr.header td{background:var(--fill)}
+.btn.secondary,.btn.danger{background:var(--bg)}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card{box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.safe-hero{display:block;width:100%;border:0;border-radius:22px;padding:28px 20px;margin-bottom:10px;text-align:center;color:#fff;background:linear-gradient(140deg,#0b4f9e,#3b3aa8)}
+.safe-hero.negative{background:linear-gradient(140deg,#8f0f1a,#c4202d)}
+.safe-hero>*{display:block}
+.safe-hero b{font-size:clamp(36px,11vw,52px);line-height:1.15;margin:4px 0}
+.safe-hero span{font-size:15px}
+.sync{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;width:100%;min-height:48px;margin-bottom:16px;padding:8px 14px;border:0;border-radius:14px;background:var(--card);color:var(--text);text-align:start;border-inline-start:4px solid #1d7a35}
+.sync[data-state=reconnect]{border-inline-start-color:#b35900}.sync[data-state=error]{border-inline-start-color:#d70015}
+.sync span{font-weight:600;font-size:15px}.sync small{color:var(--muted)}
+.top-row{display:block;width:100%;padding:10px 0;border:0;background:none;color:var(--text);text-align:start}
+.top-row .head{display:flex;justify-content:space-between;gap:12px}
+.top-row .progress{display:block;height:8px;margin:6px 0 4px}
+.top-row .progress span{display:block;height:100%;border-radius:6px;background:var(--fill)}
+.top-row .progress span.over{background:#d70015}
+.list.recent{padding:0}
+.row{text-align:start}
+.link{min-height:44px;width:100%;border:0;background:none;color:var(--accent);font-weight:600}
+.more>summary{justify-content:center;font-weight:600;margin-bottom:8px}
+.msg button{margin-left:0;margin-inline-end:6px}
+.msg.user{border-radius:18px;border-end-start-radius:5px}.msg.bot{border-radius:18px;border-end-end-radius:5px}
+#advisorOpen{left:auto;inset-inline-end:16px}
+#cashOpen{right:auto;inset-inline-start:16px}
+@media (min-width:900px){
+  main{max-width:960px}
+  #dashboard{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
+  #dashboard>.safe-hero,#dashboard>.sync,#dashboard>.month,#dashboard>#sharedCard,#dashboard>.more{grid-column:1/-1}
+  #tab-transactions,#tab-import,#tab-goals{max-width:600px;margin:0 auto}
+  #dashboard[hidden]{display:none}
+}
 </style>
 </head>
 <body>
+<dialog id="splash" data-mood="empty" aria-labelledby="splashGreeting">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="glass">
+    <div class="brand"><img src="icon.png" alt="" width="40" height="40"><h2>הכסף שלי</h2></div>
+    <p id="splashGreeting"></p>
+    <div class="pulse">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <defs><linearGradient id="pulseInk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--m1)"/><stop offset="1" style="stop-color:var(--m2)"/></linearGradient></defs>
+        <circle class="halo" cx="100" cy="100" r="88"/>
+        <circle class="track" cx="100" cy="100" r="86"/>
+        <circle class="value" cx="100" cy="100" r="86" pathLength="100"/>
+        <circle class="flow" cx="100" cy="100" r="72"/>
+      </svg>
+      <div class="pulse-text"><span id="splashCaption"></span><b id="splashNumber"></b><span id="splashStatus"></span></div>
+    </div>
+    <p id="splashLine"></p>
+    <button type="button" class="enter" data-go="">כניסה לאפליקציה</button>
+    <div class="shortcuts">
+      <button type="button" data-go="import"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>ייבוא אקסל</button>
+      <button type="button" data-go="advisor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>שאל את היועץ</button>
+      <button type="button" data-go="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M12 20V4M20 20v-6"/></svg>לסקירה</button>
+    </div>
+  </div>
+</dialog>
+
 <main>
+  <div class="card banner" id="appState" role="status"><p id="appStateText">טוען…</p><button type="button" class="btn secondary" id="appRetry" hidden>טעינה מחדש</button></div>
   <section class="tab active" id="tab-overview">
     <h1>סקירה</h1>
     <div class="card" id="reminderBanner" role="status" hidden>
@@ -161,11 +298,26 @@ body.has-fab{padding-bottom:calc(env(safe-area-inset-bottom) + 144px)}
       <button class="btn" id="goImport">לייבוא תנועות</button>
     </div>
     <div id="dashboard" hidden>
+      <button type="button" class="safe-hero" id="safeCard" aria-haspopup="dialog"><span id="safeTitle"></span><b id="safeAmount"></b><span id="safeNote"></span></button>
+      <button type="button" class="sync" id="syncStrip"></button>
+      <button type="button" class="card safe" id="sharedCard" aria-haspopup="dialog" hidden><span class="muted" id="sharedTitle"></span><b id="sharedAmount"></b></button>
       <div class="month">
         <button id="prevMonth" aria-label="חודש קודם">›</button>
         <strong id="monthName"></strong>
         <button id="nextMonth" aria-label="חודש הבא">‹</button>
       </div>
+      <div class="card">
+        <h2 id="topTitle"></h2>
+        <div id="topCategories"></div>
+      </div>
+      <div class="card">
+        <h2 id="recentTitle"></h2>
+        <div class="list recent" id="recent"></div>
+        <button type="button" class="link" id="recentAll"></button>
+      </div>
+      <details class="more" id="more-overview">
+        <summary id="moreTitle"></summary>
+      <div class="card cheer" id="cheer" role="status" hidden></div>
       <div class="card hero" id="hero">
         <div>תמונת מצב החודש</div>
         <div class="big" id="netFlow"></div>
@@ -192,11 +344,11 @@ body.has-fab{padding-bottom:calc(env(safe-area-inset-bottom) + 144px)}
       <div class="card"><h2>6 חודשים אחרונים</h2><div class="chart"><canvas id="barChart"></canvas></div></div>
       <div class="card">
         <h2>הוצאות לפי קטגוריה</h2>
-        <div class="chart" id="donutBox"><canvas id="donutChart"></canvas></div>
         <p class="muted" id="donutEmpty">אין הוצאות בחודש הזה.</p>
         <ul class="legend" id="legend"></ul>
       </div>
       <p class="muted" id="chartError" hidden>הגרפים לא נטענו. בדקו את החיבור לאינטרנט.</p>
+      </details>
     </div>
   </section>
 
@@ -207,14 +359,34 @@ body.has-fab{padding-bottom:calc(env(safe-area-inset-bottom) + 144px)}
       <select id="fMonth" aria-label="חודש"></select>
       <select id="fCategory" aria-label="קטגוריה"></select>
       <select id="fFixed" aria-label="קבוע או משתנה"><option value="">קבוע ומשתנה</option><option value="1">קבועות</option><option value="0">משתנות</option></select>
+      <select id="fAccount"></select>
+      <input type="date" id="fFrom"><input type="date" id="fTo">
     </div>
+    <div class="actions"><button type="button" id="selectToggle"></button><button type="button" id="manageCategories"></button></div>
+    <div class="card" id="bulkBar" hidden>
+      <p id="bulkCount"></p><select id="bulkCategory"></select><select id="bulkSub"></select>
+      <div class="actions"><button type="button" id="bulkShared"></button><button type="button" id="bulkPersonal"></button></div>
+      <div class="actions"><button type="button" id="bulkAll"></button><button type="button" id="bulkApply"></button></div>
+    </div>
+    <ul class="card items accounts" id="suspects" hidden></ul>
     <p class="muted" id="listInfo"></p>
     <div class="card list" id="list"></div>
     <button class="btn secondary" id="more" hidden>הצגת עוד</button>
+    <div class="card" id="flipCard" style="margin-top:16px">
+      <h2>הכנסות והוצאות התהפכו?</h2>
+      <p class="muted">היפוך הסימן בתנועות שכבר יובאו, בלי למחוק ולייבא מחדש. לחיצה נוספת מחזירה את הסכומים.</p>
+      <select id="flipAccount" aria-label="באיזה חשבון להפוך"><option value="">כל התנועות</option><option value="bank">רק עו"ש</option><option value="credit">רק כרטיס אשראי</option></select>
+      <button class="btn secondary" id="flipBtn">הפוך סימנים (הכנסות ↔ הוצאות)</button>
+    </div>
   </section>
 
   <section class="tab" id="tab-import">
     <h1>ייבוא</h1>
+    <div class="card">
+      <h2 id="accountsTitle"></h2>
+      <p class="muted" id="accountsHint"></p>
+      <ul class="items accounts" id="accountList"></ul>
+    </div>
     <div class="card">
       <p class="muted">קובץ אקסל או CSV מהבנק או מחברת האשראי. הקובץ נקרא במכשיר בלבד.</p>
       <button class="btn" id="pickBtn">בחירת קובץ</button>
@@ -231,6 +403,8 @@ body.has-fab{padding-bottom:calc(env(safe-area-inset-bottom) + 144px)}
         <h2>מיפוי עמודות</h2>
         <label for="source">סוג מקור</label>
         <select id="source"><option value="bank">עו"ש</option><option value="credit">כרטיס אשראי</option></select>
+        <label for="importAccount" id="importAccountLabel"></label><select id="importAccount"></select>
+        <input type="text" id="newAccountName" maxlength="40" hidden>
         <label for="colDate">תאריך</label><select id="colDate"></select>
         <label for="colTitle">שם עסק / תיאור</label><select id="colTitle"></select>
         <label for="amountMode">מבנה הסכום</label>
@@ -260,6 +434,11 @@ body.has-fab{padding-bottom:calc(env(safe-area-inset-bottom) + 144px)}
       <button class="btn" id="saveGoal">שמירת יעד</button>
       <div class="progress" id="goalProgress" role="progressbar" aria-label="התקדמות ליעד" aria-valuemin="0" aria-valuemax="100"><div id="goalBar"></div></div>
       <p class="muted" id="goalText"></p>
+    </div>
+    <div class="card">
+      <label for="fund">כמה כבר יש בקרן החירום (₪)</label>
+      <input type="number" id="fund" inputmode="decimal" min="0" step="500">
+      <button class="btn" id="saveFund">שמירה</button>
     </div>
     <div class="card">
       <h2>תזכורת לייבוא</h2>
@@ -293,6 +472,19 @@ body.has-fab{padding-bottom:calc(env(safe-area-inset-bottom) + 144px)}
       <textarea id="summaryText" readonly hidden aria-label="טקסט הסיכום"></textarea>
     </div>
     <div class="card">
+      <h2 id="householdTitle"></h2>
+      <div id="householdBody"></div>
+    </div>
+    <div class="card">
+      <h2>שפה / Language</h2>
+      <button type="button" class="btn secondary" id="langToggle">English</button>
+    </div>
+    <div class="card">
+      <h2>מסך כניסה</h2>
+      <label class="check"><input type="checkbox" id="splashToggle">להציג מסך כניסה בפתיחת האפליקציה</label>
+      <button class="btn secondary" id="splashReplay">צפייה במסך הכניסה</button>
+    </div>
+    <div class="card">
       <h2>גיבוי</h2>
       <p class="muted">הנתונים נשמרים רק במכשיר הזה. מומלץ לגבות מדי פעם.</p>
       <button class="btn secondary" id="exportBtn">ייצוא גיבוי JSON</button>
@@ -316,6 +508,8 @@ body.has-fab{padding-bottom:calc(env(safe-area-inset-bottom) + 144px)}
   <h2 id="editTitle"></h2>
   <p class="muted" id="editInfo"></p>
   <label for="editCategory">קטגוריה</label><select id="editCategory"></select>
+  <select id="editSub"></select>
+  <select id="editScope" hidden></select><select id="editPayer" hidden></select>
   <label class="check"><input type="checkbox" id="editFixed">הוצאה קבועה</label>
   <label class="check"><input type="checkbox" id="editOneTime">הוצאה חד-פעמית (ביטוח שנתי, טסט, אירוע, חופשה)</label>
   <button class="btn" id="editSave">שמירה</button>
@@ -323,11 +517,20 @@ body.has-fab{padding-bottom:calc(env(safe-area-inset-bottom) + 144px)}
   <button class="btn secondary" id="editClose">ביטול</button>
 </dialog>
 
+<button type="button" id="cashOpen" aria-haspopup="dialog"></button>
+<dialog id="cash" aria-labelledby="cashTitle">
+  <h2 id="cashTitle"></h2>
+  <input type="number" id="cashAmount" inputmode="decimal" min="0.01" step="0.01" autofocus>
+  <p class="muted" id="cashHint" role="status"></p>
+  <div id="cashCategories"></div>
+  <button type="button" class="btn secondary" id="cashClose"></button>
+</dialog>
+
 <button type="button" id="advisorOpen" aria-haspopup="dialog">💬 יועץ אישי</button>
 
 <dialog id="advisor" aria-labelledby="advisorTitle">
   <div class="chat-head">
-    <div><strong id="advisorTitle">יועץ אישי</strong><div class="muted" id="advisorMonth"></div></div>
+    <div><strong id="advisorTitle">CFO אישי לכסף שלך</strong><div class="muted" id="advisorMonth"></div></div>
     <button type="button" id="advisorClose">סגירה</button>
   </div>
   <div id="chatLog" role="log" aria-live="polite"></div>
@@ -350,16 +553,206 @@ body.has-fab{padding-bottom:calc(env(safe-area-inset-bottom) + 144px)}
 <script>
 'use strict';
 
+/* ---------- i18n ---------- */
+
+const LANG_KEY = 'myMoneyLang';
+let lang = 'he';
+try { if (localStorage.getItem(LANG_KEY) === 'en') lang = 'en'; } catch {}
+
+const tr = (he, en) => lang === 'en' ? en : he;
+const locale = () => tr('he-IL', 'en-IL');
+
+// טקסטים קבועים: המפתח הוא המקור בעברית
+const EN = {
+  'הכסף שלי': 'My Money', 'כניסה לאפליקציה': 'Open the app', 'ייבוא אקסל': 'Import Excel', 'שאל את היועץ': 'Ask the advisor', 'לסקירה': 'Overview',
+  'סקירה': 'Overview', 'תנועות': 'Transactions', 'ייבוא': 'Import', 'יעדים': 'Goals',
+  'לייבוא עכשיו': 'Import now', 'עדיין אין נתונים': 'No data yet', 'ייבאו קובץ מהבנק או מחברת האשראי כדי לראות את התמונה החודשית.': 'Import a bank or credit card file to see your month.',
+  'לייבוא תנועות': 'Import transactions', 'חודש קודם': 'Previous month', 'חודש הבא': 'Next month', 'חודש': 'Month',
+  'תמונת מצב החודש': 'This month', 'תזרים נטו: הכנסות פחות הוצאות': 'Net cash flow: income minus expenses',
+  'הכנסות': 'Income', 'הוצאות': 'Expenses', 'תזרים נטו': 'Net flow', 'לפירוט ◂': 'Details ▸',
+  'סיכום חודשי 50/30/20': '50/30/20 monthly summary', 'שינוי סיווג הקטגוריות': 'Change category types', 'הקישו על הסיווג כדי להחליף.': 'Tap a type to change it.',
+  '6 חודשים אחרונים': 'Last 6 months', 'הוצאות לפי קטגוריה': 'Expenses by category', 'אין הוצאות בחודש הזה.': 'No expenses this month.',
+  'הגרפים לא נטענו. בדקו את החיבור לאינטרנט.': 'Charts did not load. Check your connection.',
+  'חיפוש': 'Search', 'קטגוריה': 'Category', 'קבוע או משתנה': 'Fixed or variable', 'קבוע ומשתנה': 'Fixed and variable', 'קבועות': 'Fixed', 'משתנות': 'Variable', 'הצגת עוד': 'Show more',
+  'הכנסות והוצאות התהפכו?': 'Income and expenses swapped?', 'היפוך הסימן בתנועות שכבר יובאו, בלי למחוק ולייבא מחדש. לחיצה נוספת מחזירה את הסכומים.': 'Flip the sign of imported transactions without re-importing. Tap again to undo.',
+  'באיזה חשבון להפוך': 'Which account to flip', 'כל התנועות': 'All transactions', 'רק עו"ש': 'Bank only', 'רק כרטיס אשראי': 'Credit card only', 'הפוך סימנים (הכנסות ↔ הוצאות)': 'Flip signs (income ↔ expenses)',
+  'קובץ אקסל או CSV מהבנק או מחברת האשראי. הקובץ נקרא במכשיר בלבד.': 'Excel or CSV from your bank or card company. The file is read on this device only.',
+  'בחירת קובץ': 'Choose file', 'שורת הכותרות': 'Header row', 'גיליון': 'Sheet', 'הקישו על השורה שבה נמצאות כותרות הטבלה.': 'Tap the row that holds the column titles.',
+  'מיפוי עמודות': 'Map columns', 'סוג מקור': 'Source type', 'עו"ש': 'Bank', 'כרטיס אשראי': 'Credit card', 'מזומן': 'Cash', 'תאריך': 'Date', 'שם עסק / תיאור': 'Business / description',
+  'מבנה הסכום': 'Amount layout', 'עמודת סכום אחת': 'One amount column', 'שתי עמודות: חובה וזכות': 'Two columns: debit and credit', 'סכום': 'Amount',
+  'להפוך סימן (חיובים מופיעים כמספר חיובי)': 'Flip sign (charges appear as positive)', 'חובה': 'Debit', 'זכות': 'Credit',
+  'יעד חיסכון חודשי (₪)': 'Monthly savings goal (₪)', 'שמירת יעד': 'Save goal', 'התקדמות ליעד': 'Goal progress', 'כמה כבר יש בקרן החירום (₪)': 'Current emergency fund (₪)', 'שמירה': 'Save',
+  'תזכורת לייבוא': 'Import reminder', 'תדירות': 'Frequency', 'כבוי': 'Off', 'כל יום': 'Daily', 'כל שבוע': 'Weekly', 'יום בשבוע': 'Day of week',
+  'ראשון': 'Sunday', 'שני': 'Monday', 'שלישי': 'Tuesday', 'רביעי': 'Wednesday', 'חמישי': 'Thursday', 'שישי': 'Friday', 'שבת': 'Saturday', 'שעה': 'Time',
+  'הוסף תזכורת חוזרת ללוח השנה באייפון': 'Add a recurring iPhone calendar reminder',
+  'אם לא נפתח כלום מהאייקון שבמסך הבית, פתחו את האתר ב-Safari. לפני הוספה מחדש מחקו את האירוע הקודם.': 'If nothing opens from the Home Screen icon, open the site in Safari. Delete the old event before adding again.',
+  'חיובים חוזרים ומנויים': 'Recurring charges and subscriptions', 'העליות הגדולות מהחודש הקודם': 'Biggest increases vs. last month',
+  'העתק סיכום לניתוח ב-Claude': 'Copy summary for Claude', 'כדאי לעבור על הטקסט לפני שמדביקים אותו.': 'Review the text before pasting it.', 'טקסט הסיכום': 'Summary text',
+  'מסך כניסה': 'Welcome screen', 'להציג מסך כניסה בפתיחת האפליקציה': 'Show the welcome screen on launch', 'צפייה במסך הכניסה': 'Preview welcome screen',
+  'גיבוי': 'Backup', 'הנתונים נשמרים רק במכשיר הזה. מומלץ לגבות מדי פעם.': 'Data is stored only on this device. Back up occasionally.',
+  'ייצוא גיבוי JSON': 'Export JSON backup', 'ייבוא גיבוי JSON': 'Import JSON backup', 'נקה נתונים': 'Clear data',
+  'סגירה': 'Close', 'הוצאה קבועה': 'Fixed expense', 'הוצאה חד-פעמית (ביטוח שנתי, טסט, אירוע, חופשה)': 'One-time expense (annual insurance, car test, event, holiday)',
+  'מחיקת התנועה': 'Delete transaction', 'ביטול': 'Cancel', 
+  'טוען…': 'Loading…', 'טעינה מחדש': 'Reload', 'היעד נשמר': 'Goal saved', 'יתרת הקרן נשמרה': 'Fund balance saved', 'יש להזין סכום חיובי': 'Enter a positive amount',
+  "לבדוק הוצאות ולהעלות אקסל - הכסף שלי": "Check spending and upload a statement - My Money",
+  "טיפ: להעביר לחיסכון ביום המשכורת, לפני שמוציאים.": "Tip: move money to savings on payday, before spending.",
+  "טיפ: קנייה לא דחופה? לחכות 48 שעות.": "Tip: non-urgent purchase? Wait 48 hours.",
+  "טיפ: פעם בחודש לעבור על המנויים.": "Tip: review subscriptions once a month.",
+  "טיפ: תקציב שבועי קל יותר לשמור מתקציב חודשי.": "Tip: a weekly budget is easier to keep than a monthly one.",
+  "דוח מצב CFO": "CFO status report",
+  "איך לחסוך 500₪?": "How do I save ₪500?",
+  "איפה 80/20 שלי?": "Where's my 80/20?",
+  "בדיקת קרן חירום": "Emergency fund check",
+  "זיהוי דליפות וחריגות": "Leaks and anomalies",
+  "קנו עם רשימה ואחרי ארוחה, זה מקטין קניות אימפולסיביות.": "Shop with a list, after eating.",
+  "עברו למותג הפרטי במוצרי בסיס.": "Switch to store brands for basics.",
+  "קנייה גדולה אחת בשבוע במקום השלמות במכולת.": "One big weekly shop instead of top-ups.",
+  "קבעו מראש מספר משלוחים לשבוע.": "Set a weekly delivery limit.",
+  "איסוף עצמי חוסך דמי משלוח, שירות וטיפ.": "Pickup saves delivery, service and tip.",
+  "בשלו כמות כפולה והקפיאו, לערבים בלי כוח.": "Cook double and freeze.",
+  "תדלקו בשירות עצמי ובדקו הנחות במועדון או בכרטיס.": "Use self-service fuel and card discounts.",
+  "בדקו לחץ אוויר בצמיגים אחת לחודש.": "Check tire pressure monthly.",
+  "השוו מחירי ביטוח לפני החידוש.": "Compare insurance before renewing.",
+  "המתינו 48 שעות לפני קנייה לא דחופה.": "Wait 48 hours before non-urgent buys.",
+  "מחקו כרטיס שמור מאפליקציות קניות.": "Remove saved cards from shopping apps.",
+  "קבעו תקציב חודשי קבוע לקניות.": "Set a fixed monthly shopping budget.",
+  "קבעו תקציב בילויים שבועי ועקבו אחריו.": "Set a weekly leisure budget.",
+  "חפשו הטבות דרך מועדונים ומקום העבודה.": "Look for club and employer benefits.",
+  "החליפו בילוי אחד בחודש בחלופה חינמית.": "Swap one outing a month for a free one.",
+  "שמרני (קל)": "Conservative (easy)",
+  "מאוזן (מומלץ)": "Balanced (recommended)",
+  "אגרסיבי (מקסימום)": "Aggressive (maximum)",
+  "חובה": "Need",
+  "פנאי ורצונות": "Want",
+  "הכנסה": "Income",
+  "השבוע משלוח אחד פחות, ובמקומו ארוחה מהבית.": "This week, one delivery fewer: eat from home.",
+  "השבוע כל קנייה לא דחופה מחכה 48 שעות.": "This week, every non-urgent purchase waits 48 hours.",
+  "השבוע בילוי אחד בחלופה חינמית: פארק, ים או ערב בבית.": "This week, one free outing: park, beach or a night in.",
+  "השבוע קנייה אחת גדולה עם רשימה, בלי השלמות.": "This week, one big shop with a list, no top-ups.",
+  "השבוע נסיעה אחת משותפת, ברגל או בתחבורה ציבורית.": "This week, one trip shared, on foot or by public transport.",
+  "CFO אישי לכסף שלך": "Your personal CFO",
+  "שאלו על הכסף שלכם": "Ask about your money",
+  "שאלה ליועץ": "Question for the advisor",
+  "שלח": "Send", '💬 יועץ אישי': '💬 Advisor',
+  'סופר': 'Groceries', 'מזון ומשלוחים': 'Food & delivery', 'רכב ודלק': 'Car & fuel', 'חשבונות ודיור': 'Bills & housing', 'בריאות': 'Health', 'תקשורת': 'Telecom', 'קניות': 'Shopping', 'פנאי': 'Leisure', 'משכורת/הכנסה': 'Salary/income', 'אחר': 'Other'
+};
+const tx = text => lang === 'en' && Object.hasOwn(EN, text) ? EN[text] : text;
+
+// נאסף פעם אחת, לפני שנתונים נכנסים לדף: כך לעולם לא מתרגמים טקסט של המשתמש
+const staticText = [];
+const staticAttrs = [];
+(() => {
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node; (node = walk.nextNode());) {
+    const key = node.nodeValue.trim();
+    if (Object.hasOwn(EN, key) && !node.parentElement.closest('#chatLog,#chips,script')) staticText.push([node, node.nodeValue, key]);
+  }
+  for (const el of document.querySelectorAll('[aria-label],[placeholder]')) {
+    for (const name of ['aria-label', 'placeholder']) {
+      const value = el.getAttribute(name);
+      if (value && Object.hasOwn(EN, value)) staticAttrs.push([el, name, value]);
+    }
+  }
+})();
+
+function applyLanguage() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = tr('rtl', 'ltr');
+  for (const [node, original, key] of staticText) node.nodeValue = original.replace(key, tx(key));
+  for (const [el, name, key] of staticAttrs) el.setAttribute(name, tx(key));
+  document.title = tx('הכסף שלי');
+  document.getElementById('prevMonth').textContent = tr('›', '‹');
+  document.getElementById('nextMonth').textContent = tr('‹', '›');
+  document.getElementById('langToggle').textContent = tr('English', 'עברית');
+}
+
+/* ---------- ErrorBoundary ---------- */
+
+function showState(kind, message = '') {
+  const box = document.getElementById('appState');
+  box.hidden = kind === 'ready';
+  box.classList.toggle('error', kind === 'error');
+  document.getElementById('appStateText').textContent = kind === 'loading' ? tx('טוען…') : message;
+  document.getElementById('appRetry').hidden = kind !== 'error';
+}
+
+function reportError(error) {
+  console.error(error);
+  showState('error', tr('משהו השתבש. הנתונים שמורים במכשיר.', 'Something went wrong. Your data is still on this device.'));
+}
+
+// שגיאה בחלק אחד של המסך לא מפילה את השאר
+function guard(work) {
+  try { work(); return true; }
+  catch (e) { reportError(e); return false; }
+}
+
+window.addEventListener('error', e => { if (e.error) reportError(e.error); });
+window.addEventListener('unhandledrejection', e => reportError(e.reason));
+document.getElementById('appRetry').addEventListener('click', () => location.reload());
+
 const DB_NAME = 'myMoney';
 const DB_VERSION = 1;
-const ACCOUNT_TYPES = { bank: 'עו"ש', credit: 'כרטיס אשראי' };
+const ACCOUNT_TYPES = { bank: 'עו"ש', credit: 'כרטיס אשראי', cash: 'מזומן' };
 const DEFAULT_SETTINGS = {
   monthlySavingsGoal: 0,
+  emergencyFund: 0,
   categories: [
     'סופר', 'מזון ומשלוחים', 'רכב ודלק', 'חשבונות ודיור', 'בריאות',
     'תקשורת', 'קניות', 'פנאי', 'משכורת/הכנסה', 'אחר'
   ]
 };
+
+/* ---------- מסך כניסה ---------- */
+
+// ההגדרה נשמרת ב-settings (ובגיבוי). ב-localStorage רק עותק, כדי להחליט מיד בפתיחה בלי הבהוב
+const SPLASH_KEY = 'myMoneySplashOff';
+const splashEnabled = () => { try { return localStorage.getItem(SPLASH_KEY) !== '1'; } catch { return true; } };
+const mirrorSplash = on => { try { localStorage.setItem(SPLASH_KEY, on ? '0' : '1'); } catch {} };
+
+function greeting(hour = new Date().getHours()) {
+  if (hour >= 5 && hour < 12) return tr('בוקר טוב', "Good morning");
+  if (hour >= 12 && hour < 17) return tr('צהריים טובים', "Good afternoon");
+  if (hour >= 17 && hour < 22) return tr('ערב טוב', "Good evening");
+  return tr('לילה טוב', "Good night");
+}
+
+function openSplash() {
+  const splash = document.getElementById('splash');
+  splash.classList.remove('leaving');
+  document.getElementById('splashGreeting').textContent = greeting();
+  if (!splash.open) splash.showModal();
+  splash.scrollTop = 0;
+}
+
+// יוצאים מהמסך אל היעד: הטאב מתחלף מתחת, והמסך נאסף לנקודת הלחיצה
+function leaveSplash(go, event) {
+  const splash = document.getElementById('splash');
+  if (splash.classList.contains('leaving')) return;
+  const tab = go === 'advisor' ? 'overview' : go;
+  if (tab) document.querySelector(`nav [data-tab=${tab}]`).click();
+  const box = event.currentTarget.getBoundingClientRect();
+  splash.style.setProperty('--px', box.left + box.width / 2 + 'px');
+  splash.style.setProperty('--py', box.top + box.height / 2 + 'px');
+  splash.classList.add('leaving');
+  setTimeout(() => {
+    splash.close();
+    if (go === 'advisor') document.getElementById('advisorOpen').click();
+  }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 550);
+}
+
+(() => {
+  const splash = document.getElementById('splash');
+  splash.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', e => leaveSplash(b.dataset.go, e)));
+  // ההברקה על הזכוכית עוקבת אחרי האצבע
+  const glass = splash.querySelector('.glass');
+  splash.addEventListener('pointermove', e => {
+    const box = glass.getBoundingClientRect();
+    glass.style.setProperty('--x', e.clientX - box.left + 'px');
+    glass.style.setProperty('--y', e.clientY - box.top + 'px');
+  });
+  if (splashEnabled()) openSplash();
+})();
 
 /* ---------- אחסון ---------- */
 
@@ -389,7 +782,7 @@ function run(stores, mode, work) {
     const t = db.transaction(stores, mode);
     let req;
     t.oncomplete = () => resolve(req && req.result);
-    t.onabort = () => reject(t.error || new Error('הפעולה בוטלה'));
+    t.onabort = () => reject(t.error || new Error(tr('הפעולה בוטלה', "The operation was cancelled")));
     try { req = work(t); }
     catch (e) { t.abort(); reject(e); }
   });
@@ -406,21 +799,21 @@ const safeReviver = (key, value) =>
 
 // בדיקה וניקוי של עסקה לפני שמירה
 function normalizeTransaction(raw) {
-  const fail = field => { throw new Error('תנועה לא תקינה: ' + field); };
-  if (!isPlainObject(raw)) fail('רשומה');
+  const fail = field => { throw new Error(tr('תנועה לא תקינה: ', "Invalid transaction: ") + field); };
+  if (!isPlainObject(raw)) fail(tr('רשומה', "record"));
   // שדות טקסט חייבים להיות טקסט (או חסרים)
-  for (const key of ['id', 'title', 'category', 'importHash']) {
+  for (const key of ['id', 'title', 'category', 'subcategory', 'importHash', 'accountId']) {
     if (raw[key] != null && typeof raw[key] !== 'string') fail(key);
   }
-  if (typeof raw.date !== 'string') fail('תאריך');
-  if (typeof raw.accountType !== 'string') fail('סוג חשבון');
-  if (raw.isFixed != null && typeof raw.isFixed !== 'boolean') fail('קבועה');
-  if (raw.isOneTime != null && typeof raw.isOneTime !== 'boolean') fail('חד-פעמית');
+  if (typeof raw.date !== 'string') fail(tr('תאריך', "date"));
+  if (typeof raw.accountType !== 'string') fail(tr('סוג חשבון', "account type"));
+  if (raw.isFixed != null && typeof raw.isFixed !== 'boolean') fail(tr('קבועה', "fixed"));
+  if (raw.isOneTime != null && typeof raw.isOneTime !== 'boolean') fail(tr('חד-פעמית', "one-time"));
   const date = String(raw.date);
   const parsed = new Date(date + 'T00:00:00Z');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(parsed) || parsed.toISOString().slice(0, 10) !== date) fail('תאריך');
-  if (!Number.isFinite(raw.amount)) fail('סכום');
-  if (!Object.hasOwn(ACCOUNT_TYPES, raw.accountType)) fail('סוג חשבון');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(parsed) || parsed.toISOString().slice(0, 10) !== date) fail(tr('תאריך', "date"));
+  if (!Number.isFinite(raw.amount)) fail(tr('סכום', "amount"));
+  if (!Object.hasOwn(ACCOUNT_TYPES, raw.accountType)) fail(tr('סוג חשבון', "account type"));
   const item = {
     id: String(raw.id || newId()),
     date,
@@ -432,6 +825,10 @@ function normalizeTransaction(raw) {
     isOneTime: raw.isOneTime === true
   };
   if (raw.importHash) item.importHash = String(raw.importHash);
+  if (raw.accountId) item.accountId = raw.accountId;
+  if (raw.scope === 'shared' || raw.scope === 'personal') item.scope = raw.scope;
+  if (['a', 'b', 'joint'].includes(raw.paidBy)) item.paidBy = raw.paidBy;
+  if (raw.subcategory) item.subcategory = raw.subcategory.trim().slice(0, 30);
   return item;
 }
 
@@ -440,6 +837,64 @@ const DEFAULT_TYPES = {
   'סופר': 'need', 'רכב ודלק': 'need', 'חשבונות ודיור': 'need', 'בריאות': 'need', 'תקשורת': 'need',
   'משכורת/הכנסה': 'income'
 };
+/* ---------- מודלים ---------- */
+
+/** @typedef {{id:string, name:string, type:'bank'|'credit'|'cash', lastSync:number, lastError:string, archived:boolean, owner:'a'|'b'|'joint', shared:boolean}} Account */
+/** @typedef {{id:string, date:string, title:string, amount:number, category:string, accountType:Account['type'], isFixed:boolean, isOneTime:boolean, importHash?:string}} Transaction */
+/** @typedef {{name:string, type:'need'|'want'|'income'}} Category */
+/** @typedef {{id:string, category:string, monthlyLimit:number}} BudgetRule */
+/** @typedef {{id:string, name:string}} HouseholdMember */
+
+function requireModel(ok, model, field) {
+  if (!ok) throw new Error(tr(`${model} לא תקין: ${field}`, `Invalid ${model}: ${field}`));
+}
+const isText = v => typeof v === 'string' && v.trim() !== '';
+
+/** @returns {Account} */
+function normalizeAccount(raw) {
+  requireModel(isPlainObject(raw), 'Account', tr('רשומה', "record"));
+  requireModel(isText(raw.id), 'Account', 'id');
+  requireModel(isText(raw.name), 'Account', 'name');
+  requireModel(Object.hasOwn(ACCOUNT_TYPES, raw.type), 'Account', 'type');
+  return Object.freeze({ id: raw.id, name: raw.name.trim(), type: raw.type,
+    lastSync: Number.isFinite(raw.lastSync) && raw.lastSync > 0 ? raw.lastSync : 0,
+    lastError: typeof raw.lastError === 'string' ? raw.lastError.slice(0, 200) : '',
+    archived: raw.archived === true,
+    owner: ['a', 'b', 'joint'].includes(raw.owner) ? raw.owner : 'a',
+    shared: raw.shared === true });
+}
+
+/** @returns {Category} */
+function normalizeCategory(raw) {
+  requireModel(isPlainObject(raw), 'Category', tr('רשומה', "record"));
+  requireModel(isText(raw.name), 'Category', 'name');
+  requireModel(Object.hasOwn(CATEGORY_TYPES, raw.type), 'Category', 'type');
+  return Object.freeze({ name: raw.name.trim(), type: raw.type });
+}
+
+/** @returns {BudgetRule} */
+function normalizeBudgetRule(raw) {
+  requireModel(isPlainObject(raw), 'BudgetRule', tr('רשומה', "record"));
+  requireModel(isText(raw.id), 'BudgetRule', 'id');
+  requireModel(isText(raw.category), 'BudgetRule', 'category');
+  requireModel(Number.isFinite(raw.monthlyLimit) && raw.monthlyLimit >= 0, 'BudgetRule', 'monthlyLimit');
+  return Object.freeze({ id: raw.id, category: raw.category.trim(), monthlyLimit: raw.monthlyLimit });
+}
+
+/** @returns {HouseholdMember} */
+function normalizeHouseholdMember(raw) {
+  requireModel(isPlainObject(raw), 'HouseholdMember', tr('רשומה', "record"));
+  requireModel(isText(raw.id), 'HouseholdMember', 'id');
+  requireModel(isText(raw.name), 'HouseholdMember', 'name');
+  return Object.freeze({ id: raw.id, name: raw.name.trim() });
+}
+
+// רשומה פגומה בהגדרות מושמטת, ולא מפילה את טעינת האפליקציה
+const validList = (value, normalize) => (Array.isArray(value) ? value : []).flatMap(item => {
+  try { return [{ ...normalize(item) }]; }
+  catch (e) { console.warn(e.message); return []; }
+});
+
 const DEFAULT_REMINDER = { freq: 'off', day: 0, time: '20:00' };
 
 function normalizeReminder(raw) {
@@ -454,14 +909,23 @@ function normalizeReminder(raw) {
 function normalizeSettings(raw) {
   const s = isPlainObject(raw) ? raw : {};
   const goal = s.monthlySavingsGoal;
+  const fund = s.emergencyFund;
   const categories = Array.isArray(s.categories) ? s.categories.filter(c => typeof c === 'string' && c.trim()) : [];
   return {
     monthlySavingsGoal: Number.isFinite(goal) && goal >= 0 ? goal : 0,
+    emergencyFund: Number.isFinite(fund) && fund >= 0 ? fund : 0,
     categories: categories.length ? [...new Set(categories)] :[...DEFAULT_SETTINGS.categories],
     categoryTypes: Object.fromEntries(Object.entries(isPlainObject(s.categoryTypes) ? s.categoryTypes : {})
       .filter(([, type]) => Object.hasOwn(CATEGORY_TYPES, type))),
     reminder: normalizeReminder(s.reminder),
-    lastImport: Number.isFinite(s.lastImport) && s.lastImport > 0 ? s.lastImport : 0
+    lastImport: Number.isFinite(s.lastImport) && s.lastImport > 0 ? s.lastImport : 0,
+    splash: s.splash !== false,
+    cashflow: normalizeCashflowConfig(s.cashflow),
+    ...normalizeTaxonomy(s),
+    household: normalizeHousehold(s.household),
+    accounts: validList(s.accounts, normalizeAccount),
+    budgetRules: validList(s.budgetRules, normalizeBudgetRule),
+    members: validList(s.members, normalizeHouseholdMember)
   };
 }
 
@@ -476,11 +940,185 @@ const getSettings = async () =>
 const saveSettings = s =>
   run('settings', 'readwrite', t => t.objectStore('settings').put(normalizeSettings(s), 'main'));
 
+/* ---------- חשבונות: Repository ---------- */
+
+const STALE_DAYS = 35;
+const DEFAULT_ACCOUNT_IDS = Object.keys(ACCOUNT_TYPES);   // bank, credit, cash
+// לחשבון ברירת המחדל אין קידומת, כדי שייבוא חוזר של קבצים ישנים עדיין יזוהה ככפול
+const hashPrefix = id => !id || DEFAULT_ACCOUNT_IDS.includes(id) ? '' : id + '|';
+const accountOf = x => x.accountId || x.accountType;
+const defaultAccountName = type => ({ bank: tr('עו"ש', 'Bank'), credit: tr('כרטיס אשראי', 'Credit card'), cash: tr('מזומן', 'Cash') })[type];
+const accountName = a => a.id === a.type && a.name === a.type ? defaultAccountName(a.type) : a.name;
+
+/**
+ * הממשק שהמסך מכיר. מימוש Open Banking עתידי יחליף את האחסון והמתאם, לא את המסך.
+ * @typedef {Object} AccountRepositoryContract
+ * @property {() => Promise<Account[]>} list
+ * @property {(account: Account) => Promise<void>} add
+ * @property {(id: string, patch: Partial<Account>) => Promise<void>} update
+ * @property {(id: string) => Promise<void>} remove  מוחק גם את תנועות החשבון
+ * @property {() => Promise<void>} resetSync
+ */
+/** @type {AccountRepositoryContract} */
+const AccountRepository = (() => {
+  const write = async change => {
+    const s = await getSettings();
+    await saveSettings({ ...s, accounts: change(s.accounts) });
+  };
+  return {
+    // משלים חשבונות ברירת מחדל לנתונים קיימים
+    async list() {
+      const [s, items] = await Promise.all([getSettings(), getTransactions()]);
+      const missing = DEFAULT_ACCOUNT_IDS
+        .filter(type => !s.accounts.some(a => a.id === type) && (type === 'cash' || items.some(x => accountOf(x) === type)))
+        .map(type => normalizeAccount({ id: type, name: type, type,
+          lastSync: type !== 'cash' && items.some(x => accountOf(x) === type) ? s.lastImport : 0 }));
+      if (!missing.length) return s.accounts;
+      await write(list => [...list, ...missing]);
+      return [...s.accounts, ...missing];
+    },
+    add: account => write(list => [...list, normalizeAccount(account)]),
+    update: (id, patch) => write(list => list.map(a => a.id === id ? normalizeAccount({ ...a, ...patch, id }) : a)),
+    async remove(id) {
+      const doomed = (await getTransactions()).filter(x => accountOf(x) === id);
+      await run('transactions', 'readwrite', t => { doomed.forEach(x => t.objectStore('transactions').delete(x.id)); });
+      await write(list => list.filter(a => a.id !== id));
+    },
+    resetSync: () => write(list => list.map(a => ({ ...a, lastSync: 0, lastError: '' })))
+  };
+})();
+
+// מתאם לפי מקור. אין חיבור לבנק: "חיבור מחדש" הוא ייבוא קובץ חדש
+const SOURCE_ADAPTERS = {
+  file: { reconnect: account => { goToImport(); pendingAccount = account; $('sheetFile').click(); } },
+  manual: { reconnect: () => openCash() }
+};
+const adapterFor = account => SOURCE_ADAPTERS[account.type === 'cash' ? 'manual' : 'file'];
+
+/** @returns {'synced'|'reconnect'|'error'|'archived'} */
+function accountStatus(a, now = Date.now()) {
+  if (a.archived) return 'archived';
+  if (a.lastError) return 'error';
+  if (a.type === 'cash') return 'synced';
+  return a.lastSync && now - a.lastSync < STALE_DAYS * 864e5 ? 'synced' : 'reconnect';
+}
+
+let accounts = [];
+let pendingAccount = null;
+
+const stamp = time => time ? new Date(time).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'medium' }) : tr('אף פעם', 'never');
+
+function renderAccounts() {
+  $('accountsTitle').textContent = tr('חשבונות', 'Accounts');
+  $('accountsHint').textContent = tr(`אין חיבור ישיר לבנק. "מסונכרן" = יובא קובץ ב-${STALE_DAYS} הימים האחרונים.`,
+    `No direct bank connection. "Synced" = a file was imported in the last ${STALE_DAYS} days.`);
+  const labels = { synced: tr('מסונכרן', 'Synced'), reconnect: tr('נדרש חיבור מחדש', 'Needs reconnect'), error: tr('שגיאה', 'Error'), archived: tr('בארכיון', 'Archived') };
+  $('accountList').replaceChildren(...accounts.map(a => {
+    const status = accountStatus(a);
+    const li = document.createElement('li');
+    const head = el('div');
+    head.append(el('strong', accountName(a)), el('span', labels[status], 'badge ' + status));
+    const count = allItems.filter(x => accountOf(x) === a.id).length;
+    li.append(head, el('small', `${tr('עודכן לאחרונה', 'Last updated')}: ${stamp(a.lastSync)} · ${tr(`${count} תנועות`, `${count} transactions`)}`));
+    if (a.lastError) li.append(el('small', a.lastError, 'red'));
+    const actions = el('div', '', 'actions');
+    const button = (label, work) => actions.append(Object.assign(el('button', label), { type: 'button', onclick: () => accountAction(work) }));
+    if (a.archived) button(tr('שחזור', 'Restore'), () => AccountRepository.update(a.id, { archived: false }));
+    else {
+      // נקרא ישירות מתוך הלחיצה, אחרת Safari לא פותח את בורר הקבצים
+      actions.append(Object.assign(el('button', a.type === 'cash' ? tr('הוספת הוצאה', 'Add expense') : tr('חיבור מחדש', 'Reconnect')),
+        { type: 'button', onclick: () => adapterFor(a).reconnect(a) }));
+      button(tr('רענון', 'Force refresh'), async () => setStatus(tr('הנתונים נטענו מחדש מהמכשיר', 'Reloaded from this device')));
+      if (a.type !== 'cash') button(tr('העברה לארכיון', 'Archive'), () => AccountRepository.update(a.id, { archived: true }));
+    }
+    if (a.type !== 'cash') button(tr('הסרה', 'Remove'), () => {
+      if (!confirm(tr(`להסיר את "${accountName(a)}" ולמחוק ${count} תנועות? אי אפשר לבטל. להסתרה בלבד בחרו בארכיון.`,
+        `Remove "${accountName(a)}" and delete ${count} transactions? This can't be undone. Use Archive to only hide it.`))) return;
+      return AccountRepository.remove(a.id);
+    });
+    li.append(actions);
+    return li;
+  }));
+}
+
+async function accountAction(work) {
+  try { await work(); await render(); }
+  catch (e) { reportError(e); }
+}
+
+function fillImportAccounts() {
+  const type = $('source').value;
+  const list = accounts.filter(a => a.type === type && !a.archived);
+  $('importAccountLabel').textContent = tr('לאיזה חשבון', 'Into account');
+  $('importAccount').replaceChildren(
+    ...(list.some(a => a.id === type) || accounts.some(a => a.id === type) ? [] : [new Option(defaultAccountName(type), type)]),
+    ...list.map(a => new Option(accountName(a), a.id)),
+    new Option(tr('+ חשבון או כרטיס חדש', '+ New account or card'), ''));
+  if (pendingAccount && pendingAccount.type === type) $('importAccount').value = pendingAccount.id;
+  $('newAccountName').hidden = $('importAccount').value !== '';
+  $('newAccountName').placeholder = tr('שם, למשל ויזה 1234', 'Name, e.g. Visa 1234');
+}
+
+async function importTarget(type) {
+  const id = $('importAccount').value;
+  const existing = accounts.find(a => a.id === id);
+  if (existing) return existing;
+  const name = $('newAccountName').value.trim();
+  if (!id && !name) throw new Error(tr('יש לתת שם לחשבון החדש', 'Name the new account'));
+  const account = normalizeAccount({ id: id || newId(), name: id || name, type });
+  await AccountRepository.add(account);
+  accounts = await AccountRepository.list();
+  fillImportAccounts();
+  $('importAccount').value = account.id;
+  $('newAccountName').hidden = true;
+  return account;
+}
+
+/* ---------- הוצאת מזומן מהירה: הקשה לפתיחה, הקשה על קטגוריה לשמירה ---------- */
+
+function openCash() {
+  if (!settings) return;
+  $('cashTitle').textContent = tr('הוצאת מזומן', 'Cash expense');
+  $('cashClose').textContent = tr('ביטול', 'Cancel');
+  $('cashHint').textContent = tr('הקלידו סכום ובחרו קטגוריה.', 'Type an amount, then tap a category.');
+  $('cashAmount').value = '';
+  $('cashAmount').placeholder = '₪';
+  $('cashCategories').replaceChildren(...settings.categories.filter(c => typeOf(c) !== 'income').map(category =>
+    Object.assign(el('button', tx(category)), { type: 'button', onclick: () => saveCash(category) })));
+  $('cash').showModal();
+  $('cashAmount').focus();
+}
+
+let savingCash = false;
+async function saveCash(category) {
+  const amount = Math.round(Number($('cashAmount').value) * 100) / 100;
+  if (!(amount > 0)) {
+    $('cashHint').textContent = tr('יש להזין סכום חיובי', 'Enter a positive amount');
+    return $('cashAmount').focus();
+  }
+  if (savingCash) return;   // הקשה כפולה לא יוצרת שתי תנועות
+  savingCash = true;
+  try {
+    await saveTransaction({ date: new Date().toLocaleDateString('en-CA'), title: tr('מזומן', 'Cash') + ' · ' + tx(category),
+      amount: -amount, category, accountType: 'cash', accountId: 'cash' });
+    await AccountRepository.update('cash', { lastSync: Date.now() });
+    $('cash').close();
+    await render();
+    setStatus(tr(`נשמר: ${money.format(amount)}`, `Saved: ${money.format(amount)}`));
+  } catch (e) {
+    $('cashHint').textContent = tr('השמירה נכשלה: ', 'Saving failed: ') + e.message;
+  } finally { savingCash = false; }
+}
+
 /* ---------- ממשק ---------- */
 
 const $ = id => document.getElementById(id);
-const money = new Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS' });
-const setStatus = msg => { $('status').textContent = msg; };
+const formatter = options => {
+  const by = Object.fromEntries(['he-IL', 'en-IL'].map(l => [l, new Intl.NumberFormat(l, { style: 'currency', currency: 'ILS', ...options })]));
+  return { format: value => by[locale()].format(value) };
+};
+const money = formatter();
+const setStatus = msg => { $('status').textContent = tx(msg); };
 
 let allItems = [];
 let settings;
@@ -489,14 +1127,14 @@ let listLimit = 100;
 let editing = null;
 let charts = [];
 const COLORS = ['#0a84ff', '#ff9f0a', '#30d158', '#ff453a', '#bf5af2', '#64d2ff', '#ffd60a', '#ff375f', '#5e5ce6', '#ac8e68', '#8e8e93'];
-const whole = new Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', maximumFractionDigits: 0 });
+const whole = formatter({ maximumFractionDigits: 0 });
 
 const shiftMonth = (m, delta) => {
   const [y, mo] = m.split('-').map(Number);
   return new Date(Date.UTC(y, mo - 1 + delta, 1)).toISOString().slice(0, 7);
 };
 const monthLabel = (m, style = 'long') =>
-  new Date(m + '-01T12:00:00').toLocaleDateString('he-IL', style === 'long' ? { month: 'long', year: 'numeric' } : { month: 'short' });
+  new Date(m + '-01T12:00:00').toLocaleDateString(locale(), style === 'long' ? { month: 'long', year: 'numeric' } : { month: 'short' });
 const dayLabel = date => date.split('-').reverse().join('/');
 
 function totals(m) {
@@ -519,11 +1157,113 @@ const hasData = m => allItems.some(x => x.date.startsWith(m));
 // סך ההוצאות מול החודש הקודם
 function expenseTrend(m) {
   const previous = shiftMonth(m, -1);
-  if (!hasData(previous)) return { text: 'חודש ראשון למעקב', tone: '' };
+  if (!hasData(previous)) return { text: tr('חודש ראשון למעקב', 'First tracked month'), tone: '' };
   const diff = Math.round(totals(m).expense - totals(previous).expense);
-  const partial = m === new Date().toLocaleDateString('en-CA').slice(0, 7) ? ' (עד כה)' : '';
-  if (!diff) return { text: 'הוצאות כמו בחודש שעבר' + partial, tone: '' };
-  return { text: `${diff < 0 ? 'פחות' : 'יותר'} ב-${whole.format(Math.abs(diff))} מהחודש שעבר${partial}`, tone: diff < 0 ? 'less' : 'more' };
+  const partial = m === new Date().toLocaleDateString('en-CA').slice(0, 7) ? tr(' (עד כה)', ' (so far)') : '';
+  if (!diff) return { text: tr('הוצאות כמו בחודש שעבר', 'Same spending as last month') + partial, tone: '' };
+  const amount = whole.format(Math.abs(diff));
+  return { text: tr(`${diff < 0 ? 'פחות' : 'יותר'} ב-${amount} מהחודש שעבר${partial}`, `${amount} ${diff < 0 ? 'less' : 'more'} than last month${partial}`), tone: diff < 0 ? 'less' : 'more' };
+}
+
+/* ---------- משפטי חיזוק ---------- */
+
+// מציג שיפור רק כשההשוואה הוגנת: בחודש הנוכחי משווים עד היום האחרון שיש לו נתונים
+function cheerMessages(m, today = new Date().toLocaleDateString('en-CA')) {
+  const current = today.slice(0, 7);
+  if (m > current || !hasData(m)) return [];
+  const partial = m === current;
+  const prev = shiftMonth(m, -1);
+  const messages = [];
+  if (hasData(prev)) {
+    const days = key => { const [y, mo] = key.split('-').map(Number); return new Date(Date.UTC(y, mo, 0)).getUTCDate(); };
+    const spent = allItems.filter(x => x.amount < 0 && !x.isOneTime && x.date <= today);
+    const now = spent.filter(x => x.date.startsWith(m));
+    const cutoff = partial ? Math.max(0, ...now.map(x => +x.date.slice(8))) : 31;
+    const before = spent.filter(x => x.date.startsWith(prev) && +x.date.slice(8) <= cutoff);
+    const sum = list => list.reduce((total, x) => total - x.amount, 0);
+    const saved = Math.round(sum(before) - sum(now));
+    if (sum(now) > 0 && saved >= 50) messages.push(partial ?
+      tr(`עד עכשיו הוצאת ${whole.format(saved)} פחות מאשר באותה תקופה בחודש שעבר — כל הכבוד!`, `You've spent ${whole.format(saved)} less than at this point last month. Well done!`) :
+      tr(`חסכת ב${monthLabel(m)} ${whole.format(saved)} לעומת החודש שלפניו — כל הכבוד!`, `You saved ${whole.format(saved)} in ${monthLabel(m)} compared with the month before. Well done!`));
+
+    // קצב יומי: בלי קבועות, שלא יטו את תחילת החודש
+    if (partial && cutoff >= 5) {
+      const running = list => sum(list.filter(x => !x.isFixed));
+      const pace = running(spent.filter(x => x.date.startsWith(prev))) / days(prev) - running(now) / cutoff;
+      if (running(now) > 0 && pace >= 5) messages.push(tr(`הקצב היומי שלך נמוך ב-${whole.format(pace)} ליום לעומת חודש שעבר — עבודה מעולה!`, `Your daily pace is ${whole.format(pace)} a day lower than last month. Great work!`));
+    }
+
+    const best = [...new Set(before.map(x => x.category))]
+      .filter(c => typeOf(c) === 'want')
+      .map(c => {
+        const was = sum(before.filter(x => x.category === c)), is = sum(now.filter(x => x.category === c));
+        return { c, is, drop: was - is, pct: Math.round((was - is) / was * 100) };
+      })
+      .filter(x => x.is > 0 && x.drop >= 50 && x.pct >= 10)
+      .sort((a, b) => b.drop - a.drop)[0];
+    if (best) messages.push(tr(`הוצאת ${best.pct}% פחות על ${best.c}${partial ? ' עד עכשיו' : ''} לעומת החודש הקודם!`, `You spent ${best.pct}% less on ${tx(best.c)}${partial ? ' so far' : ''} than last month!`));
+  }
+
+  // רצף: רק חודשים שהסתיימו
+  let streak = 0;
+  for (let key = partial ? prev : m; ; key = shiftMonth(key, -1)) {
+    const t = totals(key);
+    if (!(t.income > 0 && t.income > t.expense)) break;
+    streak++;
+  }
+  if (streak >= 2) messages.unshift(tr(`חודש ${streak} ברציפות שאתה מסיים בפלוס!`, `${streak} months in a row ending in the black!`));
+  return messages.slice(0, 2);
+}
+
+function renderCheer(m) {
+  let messages = cheerMessages(m);
+  if (!messages.length && hasData(m)) messages = [hasData(shiftMonth(m, -1)) ?
+    tr('כל חודש של מעקב מוסיף בהירות. ממשיכים בקצב שלך.', "Every tracked month adds clarity. Keep your pace.") : tr('התחלה טובה: עצם המעקב הוא הצעד הראשון.', "Good start: tracking is the first step.")];
+  $('cheer').hidden = !messages.length;
+  $('cheer').replaceChildren(...messages.map(text => Object.assign(document.createElement('p'), { textContent: text })));
+}
+
+// תוכן מסך הכניסה. תצוגה בלבד: משתמש בחישובים הקיימים ולא משנה נתונים
+const SPLASH_TIPS = [
+  'טיפ: להעביר לחיסכון ביום המשכורת, לפני שמוציאים.',
+  'טיפ: קנייה לא דחופה? לחכות 48 שעות.',
+  'טיפ: פעם בחודש לעבור על המנויים.',
+  'טיפ: תקציב שבועי קל יותר לשמור מתקציב חודשי.'
+];
+
+function splashData(today = new Date().toLocaleDateString('en-CA')) {
+  const current = today.slice(0, 7);
+  const latest = allItems.map(x => x.date.slice(0, 7)).filter(m => m <= current).sort().pop();
+  if (!latest) return {
+    mood: 'empty', fill: 25, caption: tr('מתחילים כאן', "Let's start"), number: tr('שלום', "Hello"), status: tr('עוד אין נתונים', "No data yet"),
+    line: allItems.length ? tr('הנתונים שלכם מוכנים. כניסה לתמונת המצב.', "Your data is ready. Open the app for the picture.") : tr('ייבאו קובץ ראשון, והדופק יתחיל לפעום.', "Import your first file to get going.")
+  };
+  const t = totals(latest);
+  const net = t.income - t.expense;
+  const share = t.income > 0 ? net / t.income : 0;
+  const cheer = latest === current ? cheerMessages(latest, today)[0] : '';
+  // צמוד: מינוס, או שנשאר פחות מעשירית מההכנסה ואין שיפור
+  const tight = net < 0 || (share < 0.1 && !cheer);
+  let line = cheer;
+  if (!line && latest !== current) line = tr(`הנתונים האחרונים מ${monthLabel(latest)}. כדאי לייבא קובץ חדש.`, `Latest data is from ${monthLabel(latest)}. Time to import a new file.`);
+  if (!line) line = tx(SPLASH_TIPS[+today.slice(8) % SPLASH_TIPS.length]);
+  return {
+    mood: tight ? 'tight' : 'calm',
+    fill: Math.round(Math.min(1, Math.max(0, share)) * 100),
+    caption: tr('תזרים ', "Cash flow ") + monthLabel(latest),
+    number: (net > 0 ? '+' : '') + whole.format(net),
+    status: t.income <= 0 ? tr('עוד לא נרשמה הכנסה', "No income recorded yet") : net < 0 ? tr('כרגע במינוס', "Currently in the red") : tr(`נשאר ${Math.round(share * 100)}% מההכנסה`, `${Math.round(share * 100)}% of income left`),
+    line
+  };
+}
+
+function paintSplash() {
+  const d = splashData();
+  $('splash').dataset.mood = d.mood;
+  $('splash').style.setProperty('--fill', d.fill);
+  for (const [id, key] of [['splashCaption', 'caption'], ['splashNumber', 'number'], ['splashStatus', 'status'], ['splashLine', 'line']]) {
+    $(id).textContent = d[key];
+  }
 }
 
 function renderOverview() {
@@ -539,25 +1279,29 @@ function renderOverview() {
   const trend = expenseTrend(month);
   $('trend').textContent = trend.text;
   $('trend').className = 'trend ' + trend.tone;
-  $('breakdown').textContent = `קבועות: ${whole.format(t.fixed)} • שוטף: ${whole.format(t.expense - t.fixed - t.oneTime)} • חד-פעמי: ${whole.format(t.oneTime)}`;
+  $('breakdown').textContent = `${tr('קבועות', 'Fixed')}: ${whole.format(t.fixed)} • ${tr('שוטף', 'Running')}: ${whole.format(t.expense - t.fixed - t.oneTime)} • ${tr('חד-פעמי', 'One-time')}: ${whole.format(t.oneTime)}`;
   $('income').textContent = whole.format(t.income);
   $('expense').textContent = whole.format(t.expense);
   $('net').textContent = whole.format(net);
   $('net').className = net < 0 ? 'red' : 'green';
   renderBudget();
+  renderCheer(month);
+  renderTop(t);
+  renderRecent();
+  renderSync();
 
   const slices = [...t.byCategory].sort((a, b) => b[1] - a[1]);
   const color = category => {
+    if (metaOf(category).color) return metaOf(category).color;
     const i = settings.categories.indexOf(category);
     return COLORS[(i < 0 ? COLORS.length - 1 : i) % COLORS.length];
   };
-  $('donutBox').hidden = !slices.length;
   $('donutEmpty').hidden = slices.length > 0;
   $('legend').replaceChildren(...slices.map(([category, value]) => {
     const li = document.createElement('li');
     const dot = document.createElement('i');
     dot.style.background = color(category);
-    const name = Object.assign(document.createElement('span'), { textContent: category });
+    const name = Object.assign(document.createElement('span'), { textContent: categoryLabel(category) });
     const sum = Object.assign(document.createElement('b'), { textContent: whole.format(value) });
     const pct = Object.assign(document.createElement('em'), { textContent: Math.round(value / t.expense * 100) + '%', className: 'muted' });
     li.append(dot, name, sum, pct);
@@ -573,7 +1317,8 @@ function renderOverview() {
   Chart.defaults.color = css.getPropertyValue('--muted').trim();
   Chart.defaults.borderColor = css.getPropertyValue('--line').trim();
   Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
-  const tooltip = { rtl: true, textDirection: 'rtl' };
+  const direction = { rtl: lang === 'he', textDirection: tr('rtl', 'ltr') };
+  const tooltip = direction;
   const months = [-5, -4, -3, -2, -1, 0].map(d => shiftMonth(month, d));
   const history = months.map(totals);
 
@@ -582,25 +1327,78 @@ function renderOverview() {
     data: {
       labels: months.map(m => monthLabel(m, 'short')),
       datasets: [
-        { label: 'הכנסות', data: history.map(h => h.income), backgroundColor: '#30d158', borderRadius: 5 },
-        { label: 'הוצאות', data: history.map(h => h.expense), backgroundColor: '#ff453a', borderRadius: 5 }
+        { label: tx('הכנסות'), data: history.map(h => h.income), backgroundColor: '#30d158', borderRadius: 5 },
+        { label: tx('הוצאות'), data: history.map(h => h.expense), backgroundColor: '#ff453a', borderRadius: 5 }
       ]
     },
     options: {
       maintainAspectRatio: false,
-      scales: { x: { reverse: true, grid: { display: false } }, y: { position: 'right', beginAtZero: true } },
-      plugins: { legend: { rtl: true, textDirection: 'rtl' }, tooltip }
+      scales: { x: { reverse: lang === 'he', grid: { display: false } }, y: { position: tr('right', 'left'), beginAtZero: true } },
+      plugins: { legend: direction, tooltip }
     }
   }));
 
-  if (slices.length) charts.push(new Chart($('donutChart'), {
-    type: 'doughnut',
-    data: {
-      labels: slices.map(x => x[0]),
-      datasets: [{ data: slices.map(x => Math.round(x[1] * 100) / 100), backgroundColor: slices.map(x => color(x[0])), borderWidth: 0 }]
-    },
-    options: { maintainAspectRatio: false, cutout: '65%', plugins: { legend: { display: false }, tooltip } }
+}
+
+// 4 הקטגוריות הגדולות מול תקציב. בלי תקציב: מול ממוצע 3 החודשים הקודמים
+function renderTop(t) {
+  $('topTitle').textContent = tr('לאן הלך הכסף', 'Where the money went');
+  const previous = [1, 2, 3].map(d => shiftMonth(month, -d)).filter(hasData);
+  const rows = [...t.byCategory].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([category, spent]) => {
+    const rule = settings.budgetRules.find(r => r.category === category);
+    const usual = previous.reduce((sum, m) => sum + (totals(m).byCategory.get(category) || 0), 0) / (previous.length || 1);
+    const limit = rule ? rule.monthlyLimit : usual;
+    const over = limit > 0 && spent > limit;
+    const row = Object.assign(document.createElement('button'), { type: 'button', className: 'top-row', onclick: () => editBudget(category) });
+    const head = el('span', '', 'head');
+    head.append(el('strong', categoryLabel(category)), el('b', whole.format(spent)));
+    const track = el('span', '', 'progress');
+    const bar = el('span', '', over ? 'over' : '');
+    bar.style.width = (limit > 0 ? Math.min(100, spent / limit * 100) : 0) + '%';
+    track.append(bar);
+    const note = !limit ? tr('הקישו להגדרת תקציב', 'Tap to set a budget') :
+      (over ? tr(`חריגה של ${whole.format(spent - limit)}`, `${whole.format(spent - limit)} over`) : tr(`נשאר ${whole.format(limit - spent)}`, `${whole.format(limit - spent)} left`)) +
+      (rule ? tr(` · תקציב ${whole.format(limit)}`, ` · budget ${whole.format(limit)}`) : tr(` · מול הרגיל ${whole.format(limit)}`, ` · vs. usual ${whole.format(limit)}`));
+    row.append(head, track, el('small', note, over ? 'red' : 'muted'));
+    return row;
+  });
+  $('topCategories').replaceChildren(...(rows.length ? rows : [el('p', tr('אין הוצאות בחודש הזה.', 'No expenses this month.'), 'muted')]));
+}
+
+async function editBudget(category) {
+  const rule = settings.budgetRules.find(r => r.category === category);
+  const answer = prompt(tr(`תקציב חודשי ל"${category}" (0 לביטול)`, `Monthly budget for "${tx(category)}" (0 to remove)`), rule ? rule.monthlyLimit : '');
+  if (answer === null || answer.trim() === '') return;
+  const limit = Number(answer.replace(/,/g, ''));
+  if (!Number.isFinite(limit) || limit < 0) return setStatus(tr('יש להזין סכום חיובי', 'Enter a positive amount'));
+  await accountAction(() => updateSettings(s => ({ ...s, budgetRules: [...s.budgetRules.filter(r => r.category !== category),
+    ...(limit ? [{ id: category, category, monthlyLimit: limit }] : [])] })));
+}
+
+function renderRecent() {
+  $('recentTitle').textContent = tr('תנועות אחרונות', 'Recent transactions');
+  $('recentAll').textContent = tr('לכל התנועות', 'All transactions');
+  $('moreTitle').textContent = tr('תמונה מלאה', 'Full picture');
+  const today = new Date().toLocaleDateString('en-CA');
+  const latest = allItems.filter(x => x.date <= today).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+  $('recent').replaceChildren(...latest.map(x => {
+    const row = Object.assign(document.createElement('button'), { type: 'button', className: 'row', onclick: () => openEditor(x) });
+    const text = el('div');
+    text.append(el('strong', x.title || tr('ללא תיאור', 'No description')), el('span', `${dayLabel(x.date)} · ${categoryLabel(x.category)}`, 'muted'));
+    row.append(text, el('b', (x.amount > 0 ? '+' : '') + money.format(x.amount), x.amount > 0 ? 'green' : ''));
+    return row;
   }));
+}
+
+function renderSync() {
+  const active = accounts.filter(a => !a.archived);
+  const states = active.map(a => accountStatus(a));
+  const errors = states.filter(x => x === 'error').length, stale = states.filter(x => x === 'reconnect').length;
+  const latest = Math.max(0, ...active.map(a => a.lastSync));
+  const text = errors ? tr(`${errors} חשבונות עם שגיאה`, `${errors} account(s) with errors`) :
+    stale ? tr(`${stale} חשבונות מחכים לייבוא`, `${stale} account(s) need an import`) : tr('כל החשבונות מעודכנים', 'All accounts up to date');
+  $('syncStrip').dataset.state = errors ? 'error' : stale ? 'reconnect' : 'synced';
+  $('syncStrip').replaceChildren(el('span', text), el('small', tr('עדכון אחרון: ', 'Last update: ') + stamp(latest)));
 }
 
 function fillFilter(id, allLabel, values, label) {
@@ -612,36 +1410,40 @@ function fillFilter(id, allLabel, values, label) {
 const allCategories = () => [...new Set([...settings.categories, ...allItems.map(x => x.category)])];
 
 function renderList() {
-  const m = $('fMonth').value, category = $('fCategory').value, fixed = $('fFixed').value;
-  const query = normalizeText($('search').value);
-  const found = allItems.filter(x =>
-    (!m || x.date.startsWith(m)) &&
-    (!category || x.category === category) &&
-    (!fixed || x.isFixed === (fixed === '1')) &&
-    (!query || normalizeText([x.title, x.category, Math.abs(x.amount)].join(' ')).includes(query))
-  ).sort((a, b) => b.date.localeCompare(a.date));
+  const found = filteredItems();
 
   const sum = found.reduce((total, x) => total + x.amount, 0);
-  $('listInfo').textContent = !allItems.length ? 'עדיין אין תנועות.' :
-    !found.length ? 'אין תנועות שמתאימות לסינון.' : `${found.length} תנועות · סה"כ ${money.format(sum)}`;
+  $('listInfo').textContent = !allItems.length ? tr('עדיין אין תנועות.', 'No transactions yet.') :
+    !found.length ? tr('אין תנועות שמתאימות לסינון.', 'No transactions match.') : tr(`${found.length} תנועות · סה"כ ${money.format(sum)}`, `${found.length} transactions · total ${money.format(sum)}`);
   $('list').hidden = !found.length;
   $('list').replaceChildren(...found.slice(0, listLimit).map(x => {
     const row = Object.assign(document.createElement('button'), { className: 'row' });
     const text = document.createElement('div');
     text.append(
-      Object.assign(document.createElement('strong'), { textContent: x.title || 'ללא תיאור' }),
+      Object.assign(document.createElement('strong'), { textContent: x.title || tr('ללא תיאור', 'No description') }),
       Object.assign(document.createElement('span'), {
         className: 'muted',
-        textContent: [dayLabel(x.date), x.category, ACCOUNT_TYPES[x.accountType], x.isFixed ? 'קבועה' : ''].filter(Boolean).join(' · ')
+        textContent: [dayLabel(x.date), categoryLabel(x.category), x.subcategory, settings.household.enabled && sharingOf(x, accounts.find(a => a.id === accountOf(x))).shared ? tr('משותף', 'Shared') : '', tx(ACCOUNT_TYPES[x.accountType]), x.isFixed ? tr('קבועה', 'Fixed') : ''].filter(Boolean).join(' · ')
       })
     );
-    if (x.isOneTime) text.append(Object.assign(document.createElement('span'), { className: 'tag', textContent: 'חד-פעמית' }));
+    if (x.isOneTime) text.append(Object.assign(document.createElement('span'), { className: 'tag', textContent: tr('חד-פעמית', 'One-time') }));
     const amount = Object.assign(document.createElement('b'), {
       className: x.amount > 0 ? 'green' : 'red',
       textContent: (x.amount > 0 ? '+' : '') + money.format(x.amount)
     });
+    if (selecting) {
+      const box = Object.assign(el('input'), { type: 'checkbox', checked: selected.has(x.id), tabIndex: -1 });
+      box.style.pointerEvents = 'none';
+      row.append(box);
+      row.setAttribute('aria-pressed', selected.has(x.id));
+    }
     row.append(text, amount);
-    row.onclick = () => openEditor(x);
+    row.onclick = () => {
+      if (!selecting) return openEditor(x);
+      if (!selected.delete(x.id)) selected.add(x.id);
+      renderList();
+      renderBulk();
+    };
     return row;
   }));
   $('more').hidden = found.length <= listLimit;
@@ -649,10 +1451,17 @@ function renderList() {
 
 function openEditor(item) {
   editing = item;
-  $('editTitle').textContent = item.title || 'ללא תיאור';
-  $('editInfo').textContent = `${dayLabel(item.date)} · ${item.amount > 0 ? 'הכנסה' : 'הוצאה'} ${money.format(Math.abs(item.amount))}`;
-  $('editCategory').replaceChildren(...allCategories().map(c => new Option(c, c)));
+  $('editTitle').textContent = item.title || tr('ללא תיאור', 'No description');
+  $('editInfo').textContent = `${dayLabel(item.date)} · ${item.amount > 0 ? tr('הכנסה', 'Income') : tr('הוצאה', 'Expense')} ${money.format(Math.abs(item.amount))}`;
+  $('editCategory').replaceChildren(...allCategories().map(c => new Option(categoryLabel(c), c)));
   $('editCategory').value = item.category;
+  fillSubs($('editSub'), item.category, item.subcategory || '');
+  // שדות משק בית מופיעים רק במצב זוגי
+  $('editScope').hidden = $('editPayer').hidden = !settings.household.enabled;
+  $('editScope').replaceChildren(new Option(tr('לפי החשבון', 'Account default'), ''), new Option(tr('משותף', 'Shared'), 'shared'), new Option(tr('אישי', 'Personal'), 'personal'));
+  $('editScope').value = item.scope || '';
+  $('editPayer').replaceChildren(new Option(tr('שילם: לפי החשבון', 'Paid by: account default'), ''), ...OWNERS.map(o => new Option(tr('שילם: ', 'Paid by: ') + memberName(o), o)));
+  $('editPayer').value = item.paidBy || '';
   $('editFixed').checked = item.isFixed;
   $('editFixed').parentElement.hidden = item.amount > 0;
   $('editOneTime').checked = item.isOneTime === true;
@@ -665,32 +1474,44 @@ async function editAction(action) {
     await action();
     $('editor').close();
     await render();
-  } catch (e) { alert('הפעולה נכשלה: ' + e.message); }
+  } catch (e) { alert(tr('הפעולה נכשלה: ', "The operation failed: ") + e.message); }
 }
 
 async function render() {
+  accounts = await AccountRepository.list();
   [allItems, settings] = await Promise.all([getTransactions(), getSettings()]);
+  $('cashOpen').textContent = tr('+ מזומן', '+ Cash');
   $('goal').value = settings.monthlySavingsGoal || '';
+  $('fund').value = settings.emergencyFund || '';
   const months = [...new Set(allItems.map(x => x.date.slice(0, 7)))].sort().reverse();
-  fillFilter('fMonth', 'כל החודשים', months, m => monthLabel(m));
-  fillFilter('fCategory', 'כל הקטגוריות', allCategories(), c => c);
-  renderOverview();
-  renderList();
-  renderGoals();
-  renderReminder();
+  fillFilter('fMonth', tr('כל החודשים', 'All months'), months, m => monthLabel(m));
+  fillFilter('fCategory', tr('כל הקטגוריות', 'All categories'), allCategories(), categoryLabel);
+  fillFilter('fAccount', tr('כל החשבונות', 'All accounts'), accounts.map(a => a.id), id => accountName(accounts.find(a => a.id === id)));
+  for (const id of selected) if (!allItems.some(x => x.id === id)) selected.delete(id);
+  $('fFrom').setAttribute('aria-label', tr('מתאריך', 'From date'));
+  $('fTo').setAttribute('aria-label', tr('עד תאריך', 'To date'));
+  $('manageCategories').textContent = tr('קטגוריות וכללים', 'Categories & rules');
+  const ok = [renderOverview, renderSafe, renderHousehold, renderList, renderSuspects, renderBulk, renderGoals, renderReminder, renderAccounts, paintSplash].map(guard).every(Boolean);
+  $('splashToggle').checked = settings.splash;
+  mirrorSplash(settings.splash);
+  if (ok) showState('ready');
 }
 
-$('prevMonth').addEventListener('click', () => { month = shiftMonth(month, -1); renderOverview(); });
-$('nextMonth').addEventListener('click', () => { month = shiftMonth(month, 1); renderOverview(); });
+$('prevMonth').addEventListener('click', () => { month = shiftMonth(month, -1); renderOverview(); renderHousehold(); });
+$('nextMonth').addEventListener('click', () => { month = shiftMonth(month, 1); renderOverview(); renderHousehold(); });
 $('goImport').addEventListener('click', () => document.querySelector('nav [data-tab=import]').click());
-['search', 'fMonth', 'fCategory', 'fFixed'].forEach(id =>
+['search', 'fMonth', 'fCategory', 'fFixed', 'fAccount', 'fFrom', 'fTo'].forEach(id =>
   $(id).addEventListener('input', () => { listLimit = 100; renderList(); }));
 $('more').addEventListener('click', () => { listLimit += 100; renderList(); });
-$('editSave').addEventListener('click', () => editAction(() =>
-  saveTransaction({ ...editing, category: $('editCategory').value, isFixed: editing.amount < 0 && $('editFixed').checked,
-    isOneTime: editing.amount < 0 && $('editOneTime').checked })));
+$('editSave').addEventListener('click', () => editAction(() => {
+  const item = { ...editing, category: $('editCategory').value, subcategory: $('editSub').value,
+    scope: $('editScope').value || undefined, paidBy: $('editPayer').value || undefined,
+    isFixed: editing.amount < 0 && $('editFixed').checked, isOneTime: editing.amount < 0 && $('editOneTime').checked };
+  const moved = item.category !== editing.category || item.subcategory !== (editing.subcategory || '');
+  return moved ? recategorize([normalizeTransaction(item)]) : saveTransaction(item);
+}));
 $('editDelete').addEventListener('click', () => {
-  if (confirm('למחוק את התנועה? אי אפשר לבטל.')) editAction(() => deleteTransaction(editing.id));
+  if (confirm(tr('למחוק את התנועה? אי אפשר לבטל.', "Delete this transaction? This cannot be undone."))) editAction(() => deleteTransaction(editing.id));
 });
 // תנועה לא יכולה להיות גם קבועה וגם חד-פעמית
 $('editFixed').addEventListener('change', () => { if ($('editFixed').checked) $('editOneTime').checked = false; });
@@ -711,15 +1532,25 @@ document.querySelector('nav').addEventListener('click', e => {
   showAdvisorButton(btn.dataset.tab);
 });
 
+$('saveFund').addEventListener('click', async () => {
+  const value = Number($('fund').value);
+  if (!Number.isFinite(value) || value < 0) return setStatus(tr('יש להזין סכום חיובי', "Enter a positive amount"));
+  try {
+    await saveSettings({ ...await getSettings(), emergencyFund: value });
+    await render();
+    setStatus(tr('יתרת הקרן נשמרה', "Fund balance saved"));
+  } catch (e) { setStatus(tr('השמירה נכשלה: ', "Saving failed: ") + e.message); }
+});
+
 $('saveGoal').addEventListener('click', async () => {
   const value = Number($('goal').value);
-  if (!Number.isFinite(value) || value < 0) return setStatus('יש להזין סכום חיובי');
+  if (!Number.isFinite(value) || value < 0) return setStatus(tr('יש להזין סכום חיובי', "Enter a positive amount"));
   try {
     const settings = await getSettings();
     await saveSettings({ ...settings, monthlySavingsGoal: value });
     await render();
-    setStatus('היעד נשמר');
-  } catch (e) { setStatus('השמירה נכשלה: ' + e.message); }
+    setStatus(tr('היעד נשמר', "Goal saved"));
+  } catch (e) { setStatus(tr('השמירה נכשלה: ', "Saving failed: ") + e.message); }
 });
 
 /* ---------- גיבוי ---------- */
@@ -744,8 +1575,8 @@ $('exportBtn').addEventListener('click', async () => {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 30000);
     }
-    setStatus('הגיבוי יוצא');
-  } catch (e) { setStatus('הייצוא נכשל: ' + e.message); }
+    setStatus(tr('הגיבוי יוצא', "Backup exported"));
+  } catch (e) { setStatus(tr('הייצוא נכשל: ', "Export failed: ") + e.message); }
 });
 
 $('importBtn').addEventListener('click', () => $('importFile').click());
@@ -756,12 +1587,12 @@ $('importFile').addEventListener('change', async e => {
   if (!file) return;
   try {
     const data = JSON.parse(await file.text(), safeReviver);
-    if (!isPlainObject(data) ||data.app !== DB_NAME || !Array.isArray(data.transactions)) throw new Error('זה לא קובץ גיבוי של האפליקציה');
+    if (!isPlainObject(data) ||data.app !== DB_NAME || !Array.isArray(data.transactions)) throw new Error(tr('זה לא קובץ גיבוי של האפליקציה', "This isn't a backup file of this app"));
     // בודקים את כל הקובץ לפני שנוגעים בנתונים הקיימים
     const items = data.transactions.map(normalizeTransaction);
     const settings = normalizeSettings(data.settings);
-    if (new Set(items.map(x => x.id)).size !== items.length) throw new Error('יש מזהים כפולים בקובץ');
-    if (!confirm(`הייבוא יחליף את כל הנתונים הקיימים ב-${items.length} תנועות מהגיבוי. להמשיך?`)) return;
+    if (new Set(items.map(x => x.id)).size !== items.length) throw new Error(tr('יש מזהים כפולים בקובץ', "The file has duplicate IDs"));
+    if (!confirm(tr(`הייבוא יחליף את כל הנתונים הקיימים ב-${items.length} תנועות מהגיבוי. להמשיך?`, `Import replaces all existing data with ${items.length} transactions from the backup. Continue?`))) return;
     await run(['transactions', 'settings'], 'readwrite', t => {
       const store = t.objectStore('transactions');
       store.clear();
@@ -769,8 +1600,8 @@ $('importFile').addEventListener('change', async e => {
       t.objectStore('settings').put(settings, 'main');
     });
     await render();
-    setStatus('הגיבוי יובא בהצלחה');
-  } catch (err) { setStatus('הייבוא נכשל: ' + err.message); }
+    setStatus(tr('הגיבוי יובא בהצלחה', "Backup imported"));
+  } catch (err) { setStatus(tr('הייבוא נכשל: ', "Import failed: ") + err.message); }
 });
 
 /* ---------- ייבוא קבצים ---------- */
@@ -828,7 +1659,7 @@ function readSheets(buffer, fileName) {
     return rows.length ? [{ name: fileName, rows }] : [];
   }
 
-  if (typeof XLSX === 'undefined') throw new Error('ספריית קריאת האקסל לא נטענה. בדקו את החיבור לאינטרנט.');
+  if (typeof XLSX === 'undefined') throw new Error(tr('ספריית קריאת האקסל לא נטענה. בדקו את החיבור לאינטרנט.', "The Excel library did not load. Check your connection."));
   // raw: תאריכים ב-CSV נשארים טקסט, כדי שלא יפוענחו בפורמט אמריקאי
   const wb = binary ? XLSX.read(bytes, { type: 'array' }) : XLSX.read(text, { type: 'string', raw: true });
   const date1904 = !!(wb.Workbook && wb.Workbook.WBProps && wb.Workbook.WBProps.date1904);
@@ -873,10 +1704,7 @@ function parseRows(rows, map) {
   let skipped = 0;
   const seen = new Map();
   const data = rows.slice(map.headerRow + 1);
-  // יש בנקים שרושמים בעמודת החובה מספרים שליליים
-  const debits = map.mode === 'split' ? data.map(r => parseAmount(r[map.debit] ?? '')).filter(Boolean) : [];
-  const debitSign = debits.length && debits.every(n => n < 0) ? -1 : 1;
-
+  const billingColumn = (rows[map.headerRow] || []).findIndex(n => /תאריך (ה)?חיוב/.test(String(n)));
   for (const row of data) {
     const date = parseDate(row[map.date] ?? '', map.date1904);
     let amount;
@@ -885,7 +1713,8 @@ function parseRows(rows, map) {
       if (map.flip) amount = -amount;
     } else {
       const debit = parseAmount(row[map.debit] ?? ''), credit = parseAmount(row[map.credit] ?? '');
-      amount = (credit || 0) - debitSign * (debit || 0);
+      // חובה היא תמיד הוצאה וזכות תמיד הכנסה, גם אם הבנק רשם אותן עם מינוס
+      amount = Math.abs(credit || 0) - Math.abs(debit || 0);
       if (Number.isNaN(debit) || Number.isNaN(credit)) amount = NaN;
     }
     amount = Math.round(amount * 100) / 100;
@@ -893,12 +1722,21 @@ function parseRows(rows, map) {
 
     const title = String(row[map.title] ?? '').replace(/\s+/g, ' ').trim();
     // שתי עסקאות זהות באותו קובץ (למשל שני קפה באותו יום) אינן כפילות: מקבלות מספר
-    const base = [date, amount.toFixed(2), normalizeText(title)].join('|');
+    // המזהה נשען על התאריך שבקובץ (יציב), והתנועה נרשמת בחודש החיוב
+    const plan = installmentRow({
+      cells: row, title, date, dateIsBilling: billingColumn === map.date,
+      billing: billingColumn >= 0 ? parseDate(row[billingColumn] ?? '', map.date1904) : ''
+    });
+    const shownTitle = plan ? plan.title : title;
+    const base = [date, amount.toFixed(2), normalizeText(shownTitle)].join('|');
+    // המזהה של לפני התיקון, כשמספר התשלום היה בעמודה נפרדת
+    const oldBase = plan && shownTitle !== title ? [date, amount.toFixed(2), normalizeText(title)].join('|') : '';
     const n = (seen.get(base) || 0) + 1;
     seen.set(base, n);
 
     items.push({
-      date, title, amount,
+      date: plan ? plan.date : date, title: shownTitle, amount,
+      ...(oldBase ? { oldHash: oldBase } : {}),
       category: categorize(title, amount, map.source),
       accountType: map.source,
       isFixed: false,
@@ -910,7 +1748,17 @@ function parseRows(rows, map) {
 
 async function addNewTransactions(items) {
   const existing = new Set((await getTransactions()).map(x => x.importHash));
-  const fresh = items.filter(x => !existing.has(x.importHash)).map(normalizeTransaction);
+  const { rules, ignoredHashes } = await getSettings();
+  const ignored = new Set(ignoredHashes);
+  let pending = items.filter(x => !existing.has(x.importHash) && !ignored.has(x.importHash));
+  // תשלומים שיובאו לפני התיקון: אי אפשר לדעת איזה תשלום נשמר, ולכן שואלים
+  const unclear = pending.filter(x => x.oldHash && existing.has((x.accountId ? hashPrefix(x.accountId) : '') + x.oldHash));
+  if (unclear.length && confirm(tr(
+    `${unclear.length} שורות תשלומים דומות לתנועות שיובאו בעבר. אם זה קובץ שכבר ייבאתם, לחצו "אישור" כדי לדלג עליהן. אם זה חודש חדש, לחצו "ביטול" כדי להוסיף אותן.`,
+    `${unclear.length} installment rows resemble transactions imported earlier. If you already imported this file, press OK to skip them. If it is a new month, press Cancel to add them.`))) {
+    pending = pending.filter(x => !unclear.includes(x));
+  }
+  const fresh = pending.map(x => normalizeTransaction(applyRules(x, rules)));
   if (fresh.length) {
     await run('transactions', 'readwrite', t => {
       fresh.forEach(x => t.objectStore('transactions').add(x));
@@ -968,13 +1816,27 @@ function selectHeader(index) {
     colCredit: guess(/זכות/)
   };
   for (const [id, pick] of Object.entries(picks)) {
-    $(id).replaceChildren(new Option('— בחרו —', ''), ...names.map((n, i) => new Option(n || 'עמודה ' + (i + 1), i)));
+    $(id).replaceChildren(new Option(tr('— בחרו —', "— choose —"), ''), ...names.map((n, i) => new Option(n || tr('עמודה ', "Column ") + (i + 1), i)));
     $(id).value = pick;
   }
   // עמודה אחת בשם "חובה/זכות" היא עמודת סכום יחידה, אחרת הסכומים מתקזזים לאפס
   $('amountMode').value = picks.colDebit !== '' && picks.colCredit !== '' && picks.colDebit !== picks.colCredit ? 'split' : 'single';
+  // כותרות אופייניות לקובצי כאל / מקס / ישראכרט
+  if (names.some(n => /בית (ה)?עסק|סכום (ה)?חיוב|תאריך (ה)?(עסקה|רכישה)/.test(n))) $('source').value = 'credit';
+  defaultFlip();
   showPreview();
   updateSample();
+}
+
+// באשראי חיובים הם בדרך כלל חיוביים ולכן הופכים סימן. קובץ שרוב סכומיו כבר שליליים נשאר כמו שהוא
+function defaultFlip() {
+  let flip = $('source').value === 'credit';
+  const column = $('colAmount').value;
+  if (flip && column !== '') {
+    const values = sheet().rows.slice(headerRow + 1).map(r => parseAmount(r[+column] ?? '')).filter(Boolean);
+    flip = values.filter(n => n < 0).length <= values.length / 2;
+  }
+  $('flipSign').checked = flip;
 }
 
 function currentMapping() {
@@ -995,10 +1857,13 @@ function updateSample() {
   $('splitBox').hidden = !split;
   const map = currentMapping();
   const parsed = map && parseRows(sheet().rows, map);
-  $('parseInfo').textContent = !parsed ? 'בחרו את כל העמודות.' :
-    `זוהו ${parsed.items.length} תנועות (${parsed.skipped} שורות ללא תאריך או סכום יידלגו). כך ייקלטו הראשונות:`;
+  $('parseInfo').textContent = !parsed ? tr('בחרו את כל העמודות.', "Choose all the columns.") :
+    tr(`זוהו ${parsed.items.length} תנועות (${parsed.skipped} שורות ללא תאריך או סכום יידלגו). `, `Found ${parsed.items.length} transactions (${parsed.skipped} rows without a date or amount will be skipped). `) +
+    tr(`הוצאות: ${parsed.items.filter(x => x.amount < 0).length} · הכנסות: ${parsed.items.filter(x => x.amount > 0).length}. `, `Expenses: ${parsed.items.filter(x => x.amount < 0).length} · Income: ${parsed.items.filter(x => x.amount > 0).length}. `) +
+    (parsed.items.filter(x => x.amount > 0).length > parsed.items.length * 0.7 ? tr('שימו לב: רוב התנועות הן הכנסות, כדאי לבדוק את סוג המקור והסימן. ', "Note: most rows are income. Check the source type and sign. ") : '') +
+    tr('כך ייקלטו הראשונות:', "The first rows will be read like this:");
   fillTable($('sample'), parsed ? parsed.items.slice(0, 3).map(x =>
-    [x.date.split('-').reverse().join('/'), x.title, (x.amount > 0 ? 'הכנסה ' : 'הוצאה ') + money.format(Math.abs(x.amount)), x.category]) : []);
+    [x.date.split('-').reverse().join('/'), x.title, (x.amount > 0 ? tr('הכנסה ', "Income ") : tr('הוצאה ', "Expense ")) + money.format(Math.abs(x.amount)), x.category]) : []);
   $('runImport').disabled = !(parsed && parsed.items.length);
 }
 
@@ -1026,40 +1891,95 @@ $('sheetFile').addEventListener('change', async e => {
   $('importSteps').hidden = true;
   try {
     sheets = readSheets(await file.arrayBuffer(), file.name);
-    if (!sheets.length) throw new Error('הקובץ ריק');
+    if (!sheets.length) throw new Error(tr('הקובץ ריק', "The file is empty"));
     $('sheetSelect').replaceChildren(...sheets.map((s, i) => new Option(s.name, i)));
     $('sheetBox').hidden = sheets.length < 2;
-    $('flipSign').checked = $('source').value === 'credit';
+    $('source').value = 'bank';   // כל קובץ מזוהה מחדש לפי הכותרות שלו
     openSheet();
+    fillImportAccounts();
     $('importSteps').hidden = false;
-  } catch (err) { showResult('לא ניתן לקרוא את הקובץ: ' + err.message); }
+  } catch (err) { showResult(tr('לא ניתן לקרוא את הקובץ: ', "Cannot read the file: ") + err.message); }
 });
 
 $('sheetSelect').addEventListener('change', openSheet);
-$('source').addEventListener('change', () => {
-  $('flipSign').checked = $('source').value === 'credit';
-  updateSample();
-});
-['colDate', 'colTitle', 'colAmount', 'colDebit', 'colCredit', 'amountMode', 'flipSign']
+$('source').addEventListener('change', () => { defaultFlip(); updateSample(); fillImportAccounts(); });
+$('colAmount').addEventListener('change', () => { defaultFlip(); updateSample(); });
+['colDate', 'colTitle', 'colDebit', 'colCredit', 'amountMode', 'flipSign']
   .forEach(id => $(id).addEventListener('change', updateSample));
 
 $('runImport').addEventListener('click', async () => {
   const map = currentMapping();
   if (!map) return;
   $('runImport').disabled = true;
+  let account;
   try {
+    account = await importTarget(map.source);
     const { items, skipped } = parseRows(sheet().rows, map);
+    for (const x of items) {
+      x.accountId = account.id;
+      x.importHash = hashPrefix(account.id) + x.importHash;
+    }
     const { added, duplicates } = await addNewTransactions(items);
     // כשל בשמירת התאריך לא הופך ייבוא שהצליח לכישלון
     await getSettings().then(s => saveSettings({ ...s, lastImport: Date.now() })).catch(() => {});
+    await AccountRepository.update(account.id, { lastSync: Date.now(), lastError: '' }).catch(reportError);
     await render();
     $('importSteps').hidden = true;
-    showResult(`יובאו ${added} תנועות חדשות, דולגו ${duplicates} כפילויות` +
-      (skipped ? ` (${skipped} שורות ללא תאריך או סכום לא נקלטו)` : ''));
+    showResult(tr(`יובאו ${added} תנועות חדשות, דולגו ${duplicates} כפילויות`, `Imported ${added} new transactions, skipped ${duplicates} duplicates`) +
+      (skipped ? tr(` (${skipped} שורות ללא תאריך או סכום לא נקלטו)`, ` (${skipped} rows without a date or amount were not imported)`) : ''));
   } catch (err) {
-    showResult('הייבוא נכשל: ' + err.message);
+    if (account) await AccountRepository.update(account.id, { lastError: err.message }).then(render).catch(reportError);
+    showResult(tr('הייבוא נכשל: ', "Import failed: ") + err.message);
     $('runImport').disabled = false;
   }
+});
+
+/* ---------- היפוך סימנים לתנועות קיימות ---------- */
+
+async function flipSigns(accountType) {
+  const all = await getTransactions();
+  const picked = all.filter(x => !accountType || x.accountType === accountType);
+  const ids = new Set(picked.map(x => x.id));
+  const used = new Set(all.filter(x => !ids.has(x.id) && x.importHash).map(x => x.importHash));
+  const flipped = picked.map(x => {
+    const item = { ...x, amount: -x.amount };
+    if (item.amount > 0 && item.accountType === 'bank') item.category = 'משכורת/הכנסה';
+    else if (item.amount < 0 && item.category === 'משכורת/הכנסה') item.category = categorize(item.title, item.amount, item.accountType);
+    if (item.importHash) {
+      // מזהה הכפילות כולל את הסכום: מעדכנים אותו כדי שייבוא חוזר של אותו קובץ לא ישכפל
+      const parts = item.importHash.split('|');
+      const at = parts.indexOf(x.amount.toFixed(2));
+      if (at >= 0) parts[at] = item.amount.toFixed(2);
+      const base = parts.join('|');
+      let hash = base;
+      for (let n = 2; used.has(hash); n++) hash = base + '|' + n;
+      used.add(hash);
+      item.importHash = hash;
+    }
+    return normalizeTransaction(item);
+  });
+  // מוחקים ומוסיפים בטרנזקציה אחת: או שהכל מתהפך, או ששום דבר
+  await run('transactions', 'readwrite', t => {
+    const store = t.objectStore('transactions');
+    picked.forEach(x => store.delete(x.id));
+    flipped.forEach(x => store.add(x));
+  });
+  return flipped.length;
+}
+
+$('flipBtn').addEventListener('click', async () => {
+  const account = $('flipAccount').value;
+  const count = allItems.filter(x => !account || x.accountType === account).length;
+  if (!count) return setStatus(tr('אין תנועות להפוך', "No transactions to flip"));
+  const where = account ? ' ב' + tx(ACCOUNT_TYPES[account]) : '';
+  if (!confirm(tr(`להפוך סימנים ב-${count} תנועות${where}? הכנסות יהפכו להוצאות ולהפך.`, `Flip the sign of ${count} transactions${where}? Income becomes expense and vice versa.`))) return;
+  $('flipBtn').disabled = true;
+  try {
+    const done = await flipSigns(account);
+    await render();
+    setStatus(tr(`הסימנים הוחלפו ב-${done} תנועות`, `Flipped the sign of ${done} transactions`));
+  } catch (e) { setStatus(tr('ההיפוך נכשל: ', "Flipping failed: ") + e.message); }
+  $('flipBtn').disabled = false;
 });
 
 /* ---------- יעדים ותובנות ---------- */
@@ -1103,7 +2023,7 @@ function compareCategories(month) {
   });
 }
 
-const percentChange = c => c.previous ? (c.diff > 0 ? '+' : '') + Math.round(c.diff / c.previous * 100) + '%' : 'חדש';
+const percentChange = c => c.previous ? (c.diff > 0 ? '+' : '') + Math.round(c.diff / c.previous * 100) + '%' : tr('חדש', "New");
 
 function listItem(title, detail, value) {
   const li = document.createElement('li');
@@ -1136,22 +2056,22 @@ function renderGoals() {
   $('goalProgress').hidden = !goal;
   $('goalBar').style.width = percent + '%';
   $('goalProgress').setAttribute('aria-valuenow', Math.round(percent));
-  $('goalText').textContent = !goal ? 'הגדירו יעד כדי לראות התקדמות.' :
-    `${monthLabel(month)}: נחסכו ${money.format(saved)} מתוך ${money.format(goal)} (${Math.round(percent)}%)`;
+  $('goalText').textContent = !goal ? tr('הגדירו יעד כדי לראות התקדמות.', 'Set a goal to see progress.') :
+    tr(`${monthLabel(month)}: נחסכו ${money.format(saved)} מתוך ${money.format(goal)} (${Math.round(percent)}%)`, `${monthLabel(month)}: saved ${money.format(saved)} of ${money.format(goal)} (${Math.round(percent)}%)`);
 
   const recurring = findRecurring();
   const yearly = recurring.reduce((sum, r) => sum + r.yearly, 0);
   $('recurringInfo').textContent = recurring.length ?
-    `סה"כ שנתי משוער: ${whole.format(yearly)}` : 'לא זוהו עדיין. נדרשים נתונים משני חודשים לפחות.';
+    tr(`סה"כ שנתי משוער: ${whole.format(yearly)}`, `Estimated per year: ${whole.format(yearly)}`) : tr('לא זוהו עדיין. נדרשים נתונים משני חודשים לפחות.', "None found yet. At least two months of data are needed.");
   $('recurring').replaceChildren(...recurring.map(r =>
-    listItem(r.title, `${money.format(r.amount)} · ב-${r.months} חודשים`, `${whole.format(r.yearly)} בשנה`)));
+    listItem(r.title, tr(`${money.format(r.amount)} · ב-${r.months} חודשים`, `${money.format(r.amount)} · in ${r.months} months`), tr(`${whole.format(r.yearly)} בשנה`, `${whole.format(r.yearly)} a year`))));
 
   const rises = compareCategories(month).filter(c => c.diff > 0).sort((a, b) => b.diff - a.diff).slice(0, 3);
   const hasPrevious = totals(shiftMonth(month, -1)).expense > 0;
-  $('risesInfo').textContent = !hasPrevious ? 'אין נתונים מהחודש הקודם להשוואה.' :
-    !rises.length ? 'אין קטגוריה שעלתה.' : month === currentMonth() ? 'החודש הנוכחי עדיין לא הסתיים.' : '';
+  $('risesInfo').textContent = !hasPrevious ? tr('אין נתונים מהחודש הקודם להשוואה.', "No data from the previous month to compare.") :
+    !rises.length ? tr('אין קטגוריה שעלתה.', "No category went up.") : month === currentMonth() ? tr('החודש הנוכחי עדיין לא הסתיים.', "The current month is not over yet.") : '';
   $('rises').replaceChildren(...(hasPrevious ? rises : []).map(c =>
-    listItem(c.category, `${whole.format(c.previous)} ← ${whole.format(c.current)}`, `+${whole.format(c.diff)} (${percentChange(c)})`)));
+    listItem(tx(c.category), `${whole.format(c.previous)} ← ${whole.format(c.current)}`, `+${whole.format(c.diff)} (${percentChange(c)})`)));
 
   $('summaryText').hidden = true;
 }
@@ -1159,8 +2079,8 @@ function renderGoals() {
 // מסיר פרטים מזהים מתיאור תנועה לפני שהוא יוצא מהאפליקציה
 function anonymize(title) {
   const t = normalizeText(title);
-  if (/(?<![a-zא-ת])[והבלמ]?(ביט|bit|פייבוקס|paybox|העברה|העברת|שיק|צק|המחאה)(?![a-zא-ת])/.test(t)) return 'העברה או תשלום אישי';
-  return title.replace(/\S+@\S+/g, '').replace(/\d[\d\-*\/.]{2,}\d/g, '').replace(/\s+/g, ' ').trim() || 'ללא תיאור';
+  if (/(?<![a-zא-ת])[והבלמ]?(ביט|bit|פייבוקס|paybox|העברה|העברת|שיק|צק|המחאה)(?![a-zא-ת])/.test(t)) return tr('העברה או תשלום אישי', "Transfer or personal payment");
+  return title.replace(/\S+@\S+/g, '').replace(/\d[\d\-*\/.]{2,}\d/g, '').replace(/\s+/g, ' ').trim() || tr('ללא תיאור', "No description");
 }
 
 function buildSummary(month = goalMonth()) {
@@ -1170,24 +2090,24 @@ function buildSummary(month = goalMonth()) {
     .sort((a, b) => a.amount - b.amount).slice(0, 10);
   const recurring = findRecurring();
   return [
-    `נתח את ההוצאות שלי והצע איפה אפשר לחסוך. חודש ${monthLabel(month)} (נכון ל-${dayLabel(new Date().toLocaleDateString('en-CA'))}).`,
+    tr(`נתח את ההוצאות שלי והצע איפה אפשר לחסוך. חודש ${monthLabel(month)} (נכון ל-${dayLabel(new Date().toLocaleDateString('en-CA'))}).`, `Analyze my spending and suggest where to save. Answer in English. Month ${monthLabel(month)} (as of ${dayLabel(new Date().toLocaleDateString('en-CA'))}).`),
     '',
-    `הכנסות: ${n(t.income)}`,
-    `הוצאות קבועות: ${n(t.fixed)}`,
-    `הוצאות שוטפות: ${n(t.expense - t.fixed - t.oneTime)}`,
-    `הוצאות חד-פעמיות: ${n(t.oneTime)}`,
-    `תזרים נטו: ${n(t.income - t.expense)}`,
-    `יעד חיסכון חודשי: ${n(settings.monthlySavingsGoal)}`,
+    tr(`הכנסות: ${n(t.income)}`, `Income: ${n(t.income)}`),
+    tr(`הוצאות קבועות: ${n(t.fixed)}`, `Fixed expenses: ${n(t.fixed)}`),
+    tr(`הוצאות שוטפות: ${n(t.expense - t.fixed - t.oneTime)}`, `Running expenses: ${n(t.expense - t.fixed - t.oneTime)}`),
+    tr(`הוצאות חד-פעמיות: ${n(t.oneTime)}`, `One-time expenses: ${n(t.oneTime)}`),
+    tr(`תזרים נטו: ${n(t.income - t.expense)}`, `Net flow: ${n(t.income - t.expense)}`),
+    tr(`יעד חיסכון חודשי: ${n(settings.monthlySavingsGoal)}`, `Monthly savings goal: ${n(settings.monthlySavingsGoal)}`),
     '',
-    'לפי קטגוריה (החודש הנבחר | החודש שלפניו):',
+    tr('לפי קטגוריה (החודש הנבחר | החודש שלפניו):', "By category (selected month | month before):"),
     ...compareCategories(month).sort((a, b) => b.current - a.current)
-      .map(c => `- ${c.category}: ${n(c.current)} | ${n(c.previous)}`),
+      .map(c => `- ${tx(c.category)}: ${n(c.current)} | ${n(c.previous)}`),
     '',
-    'מנויים וחיובים חוזרים:',
-    ...(recurring.length ? recurring.map(r => `- ${anonymize(r.title)}: ${n(r.amount)} (כ-${n(r.yearly)} בשנה)`) : ['- לא זוהו']),
+    tr('מנויים וחיובים חוזרים:', "Subscriptions and recurring charges:"),
+    ...(recurring.length ? recurring.map(r => tr(`- ${anonymize(r.title)}: ${n(r.amount)} (כ-${n(r.yearly)} בשנה)`, `- ${anonymize(r.title)}: ${n(r.amount)} (about ${n(r.yearly)} a year)`)) : [tr('- לא זוהו', "- none found")]),
     '',
-    '10 ההוצאות השוטפות הגדולות בחודש:',
-    ...(top.length ? top.map((x, i) => `${i + 1}. ${anonymize(x.title)} (${x.category}): ${n(-x.amount)}`) : ['- אין'])
+    tr('10 ההוצאות השוטפות הגדולות בחודש:', "10 largest running expenses this month:"),
+    ...(top.length ? top.map((x, i) => `${i + 1}. ${anonymize(x.title)} (${tx(x.category)}): ${n(-x.amount)}`) : [tr('- אין', "- none")])
   ].join('\n');
 }
 
@@ -1213,6 +2133,19 @@ function copyWithTextarea(text) {
   return ok;
 }
 
+$('splashReplay').addEventListener('click', () => { paintSplash(); openSplash(); });
+$('splashToggle').addEventListener('change', async () => {
+  try {
+    await saveSettings({ ...await getSettings(), splash: $('splashToggle').checked });
+    settings = await getSettings();
+    mirrorSplash(settings.splash);
+    setStatus(settings.splash ? tr('מסך הכניסה יוצג בפתיחה הבאה', "The welcome screen will show next launch") : tr('מסך הכניסה כובה', "Welcome screen turned off"));
+  } catch (e) {
+    $('splashToggle').checked = settings.splash;
+    setStatus(tr('השמירה נכשלה: ', "Saving failed: ") + e.message);
+  }
+});
+
 $('goalMonth').addEventListener('change', () => { pickedGoalMonth = $('goalMonth').value; renderGoals(); });
 
 $('copySummary').addEventListener('click', async () => {
@@ -1220,16 +2153,18 @@ $('copySummary').addEventListener('click', async () => {
   $('summaryText').value = text;
   $('summaryText').hidden = false;
   $('copyInfo').textContent = await copyText(text) ?
-    'הסיכום הועתק. עברו על הטקסט לפני שמדביקים אותו.' : 'ההעתקה נכשלה. סמנו את הטקסט והעתיקו ידנית.';
+    tr('הסיכום הועתק. עברו על הטקסט לפני שמדביקים אותו.', "Summary copied. Review it before pasting.") : tr('ההעתקה נכשלה. סמנו את הטקסט והעתיקו ידנית.', "Copy failed. Select the text and copy it manually.");
 });
 
 $('clearData').addEventListener('click', async () => {
-  if (!confirm('למחוק את כל התנועות? יעד החיסכון והקטגוריות יישארו. אי אפשר לבטל, ומומלץ לייצא קודם גיבוי.')) return;
+  if (!confirm(tr('למחוק את כל התנועות? יעד החיסכון והקטגוריות יישארו. אי אפשר לבטל, ומומלץ לייצא קודם גיבוי.', "Delete all transactions? The savings goal and categories stay. This can't be undone; export a backup first."))) return;
   try {
     await run('transactions', 'readwrite', t => t.objectStore('transactions').clear());
+    await AccountRepository.resetSync();
+    await updateSettings(s => ({ ...s, dismissed: [], ignoredHashes: [] }));
     await render();
-    setStatus('כל התנועות נמחקו');
-  } catch (e) { setStatus('המחיקה נכשלה: ' + e.message); }
+    setStatus(tr('כל התנועות נמחקו', "All transactions deleted"));
+  } catch (e) { setStatus(tr('המחיקה נכשלה: ', "Deletion failed: ") + e.message); }
 });
 
 /* ---------- פירוט כרטיסי הסיכום ---------- */
@@ -1240,7 +2175,7 @@ const el = (tag, text = '', className = '') =>
 
 function itemList(list, detail, value) {
   const ul = el('ul', '', 'items');
-  ul.append(...list.map(x => listItem(x.title || 'ללא תיאור', detail(x), value(x))));
+  ul.append(...list.map(x => listItem(x.title || tr('ללא תיאור', "No description"), detail(x), value(x))));
   return ul;
 }
 
@@ -1254,22 +2189,22 @@ function goToImport() {
 
 function incomeSheet(m, t) {
   const list = inMonth(m).filter(x => x.amount > 0).sort((a, b) => b.amount - a.amount);
-  if (!list.length) return [el('p', 'אין הכנסות בחודש הזה.'), sheetButton('לטאב "ייבוא"', goToImport)];
+  if (!list.length) return [el('p', tr('אין הכנסות בחודש הזה.', "No income this month.")), sheetButton(tr('לטאב "ייבוא"', "Go to Import"), goToImport)];
   return [itemList(list,
-    x => dayLabel(x.date) + (list.length > 1 ? ` · ${Math.round(x.amount / t.income * 100)}% מההכנסות` : ''),
+    x => dayLabel(x.date) + (list.length > 1 ? tr(` · ${Math.round(x.amount / t.income * 100)}% מההכנסות`, ` · ${Math.round(x.amount / t.income * 100)}% of income`) : ''),
     x => money.format(x.amount))];
 }
 
 function expenseSheet(m, t) {
   const list = inMonth(m).filter(x => x.amount < 0).sort((a, b) => a.amount - b.amount);
-  if (!list.length) return [el('p', 'אין הוצאות בחודש הזה.'), sheetButton('לטאב "ייבוא"', goToImport)];
-  const summary = el('p', `קבועות: ${whole.format(t.fixed)} • שוטף: ${whole.format(t.expense - t.fixed - t.oneTime)} • חד-פעמי: ${whole.format(t.oneTime)}`, 'muted');
+  if (!list.length) return [el('p', tr('אין הוצאות בחודש הזה.', "No expenses this month.")), sheetButton(tr('לטאב "ייבוא"', "Go to Import"), goToImport)];
+  const summary = el('p', tr(`קבועות: ${whole.format(t.fixed)} • שוטף: ${whole.format(t.expense - t.fixed - t.oneTime)} • חד-פעמי: ${whole.format(t.oneTime)}`, `Fixed: ${whole.format(t.fixed)} • Running: ${whole.format(t.expense - t.fixed - t.oneTime)} • One-time: ${whole.format(t.oneTime)}`), 'muted');
   const categories = [...t.byCategory].sort((a, b) => b[1] - a[1]).map(([category, total]) => {
     const details = el('details');
     const head = el('summary');
-    head.append(el('span', category), el('b', `${money.format(total)} · ${Math.round(total / t.expense * 100)}%`));
+    head.append(el('span', tx(category)), el('b', `${money.format(total)} · ${Math.round(total / t.expense * 100)}%`));
     details.append(head, itemList(list.filter(x => x.category === category),
-      x => `${dayLabel(x.date)} · ${x.isOneTime ? 'חד-פעמי' : x.isFixed ? 'קבועה' : 'שוטף'}`,
+      x => tr(`${dayLabel(x.date)} · ${x.isOneTime ? 'חד-פעמי' : x.isFixed ? 'קבועה' : 'שוטף'}`, `${dayLabel(x.date)} · ${x.isOneTime ? 'One-time' : x.isFixed ? 'Fixed' : 'Running'}`),
       x => money.format(-x.amount)));
     return details;
   });
@@ -1283,13 +2218,13 @@ function tip(m) {
   const sums = new Map();
   for (const x of wants.length ? wants : running) sums.set(x.category, (sums.get(x.category) || 0) - x.amount);
   const top = [...sums].sort((a, b) => b[1] - a[1])[0];
-  return top ? `כדאי להתחיל מ"${top[0]}": ${whole.format(top[1])} בהוצאות השוטפות החודש.` : '';
+  return top ? tr(`כדאי להתחיל מ"${top[0]}": ${whole.format(top[1])} בהוצאות השוטפות החודש.`, `Start with "${tx(top[0])}": ${whole.format(top[1])} in running expenses this month.`) : '';
 }
 
 function netSheet(m, t) {
   const net = Math.round((t.income - t.expense) * 100) / 100;
   const equation = el('div', '', 'equation');
-  equation.append(...[['הכנסות:', t.income, 'green'], ['פחות הוצאות:', t.expense, 'red'], ['= תזרים נטו:', net, net < 0 ? 'red' : 'green']]
+  equation.append(...[[tr('הכנסות:', "Income:"), t.income, 'green'], [tr('פחות הוצאות:', "Minus expenses:"), t.expense, 'red'], [tr('= תזרים נטו:', "= Net flow:"), net, net < 0 ? 'red' : 'green']]
     .map(([label, value, color]) => {
       const row = el('div');
       row.append(el('span', label), el('b', money.format(value), color));
@@ -1297,29 +2232,32 @@ function netSheet(m, t) {
     }));
 
   const goal = settings.monthlySavingsGoal;
-  let verdict = !t.income && !t.expense ? 'אין עדיין תנועות בחודש הזה.' :
-    net > 0 ? `החודש חסכת ${money.format(net)} — זה כסף שנשאר אצלך.` :
-    net < 0 ? `החודש הוצאת ${money.format(-net)} יותר ממה שנכנס — שווה לבדוק אם זו הוצאה חד-פעמית או מקום לצמצם.` :
-    'החודש יצא בדיוק מה שנכנס.';
+  let verdict = !t.income && !t.expense ? tr('אין עדיין תנועות בחודש הזה.', "No transactions this month yet.") :
+    net > 0 ? tr(`החודש חסכת ${money.format(net)} — זה כסף שנשאר אצלך.`, `You saved ${money.format(net)} this month. That money stays with you.`) :
+    net < 0 ? tr(`החודש הוצאת ${money.format(-net)} יותר ממה שנכנס — שווה לבדוק אם זו הוצאה חד-פעמית או מקום לצמצם.`, `You spent ${money.format(-net)} more than came in. Check whether it was one-time or something to cut.`) :
+    tr('החודש יצא בדיוק מה שנכנס.', "This month you spent exactly what came in.");
   if (net > 0 && goal) verdict += net >= goal ?
-    ` עברת את יעד החיסכון (${money.format(goal)}) ב-${money.format(net - goal)}.` :
-    ` חסרים ${money.format(goal - net)} ליעד החיסכון (${money.format(goal)}).`;
+    tr(` עברת את יעד החיסכון (${money.format(goal)}) ב-${money.format(net - goal)}.`, ` You beat the savings goal (${money.format(goal)}) by ${money.format(net - goal)}.`) :
+    tr(` חסרים ${money.format(goal - net)} ליעד החיסכון (${money.format(goal)}).`, ` You are ${money.format(goal - net)} short of the savings goal (${money.format(goal)}).`);
 
   const advice = tip(m);
   return [
-    el('p', 'תזרים נטו הוא כמה כסף באמת נשאר לך בכיס (או ירד מהחשבון) בסוף החודש אחרי כל ההוצאות.'),
+    el('p', tr('תזרים נטו הוא כמה כסף באמת נשאר לך בכיס (או ירד מהחשבון) בסוף החודש אחרי כל ההוצאות.', "Net flow is what actually stayed in your pocket (or left your account) after all expenses.")),
     equation,
     el('p', verdict),
     ...(advice ? [el('p', advice, 'muted')] : []),
-    sheetButton('לפירוט ההוצאות', () => openSheetView('expense')),
-    sheetButton('התייעץ ביועץ האישי', () => { $('sheet').close(); $('advisorOpen').click(); }, 'btn secondary')
+    sheetButton(tr('לפירוט ההוצאות', "Expense details"), () => openSheetView('expense')),
+    sheetButton(tr('התייעץ ביועץ האישי', "Ask the advisor"), () => { $('sheet').close(); $('advisorOpen').click(); }, 'btn secondary')
   ];
 }
 
 const SHEETS = {
-  income: { render: incomeSheet, title: (m, t) => `הכנסות ${monthLabel(m)}: ${money.format(t.income)}` },
-  expense: { render: expenseSheet, title: (m, t) => `הוצאות ${monthLabel(m)}: ${money.format(t.expense)}` },
-  net: { render: netSheet, title: m => `תזרים נטו · ${monthLabel(m)}` }
+  shared: { title: () => tr('התחשבנות משותפת', 'Shared balance'), render: () => sharedSheet() },
+  categories: { title: () => tr('קטגוריות וכללים', 'Categories & rules'), render: () => categoriesSheet() },
+  safe: { title: () => tr('מותר להוציא', 'Safe to spend'), render: () => safeSheet() },
+  income: { render: incomeSheet, title: (m, t) => tr(`הכנסות ${monthLabel(m)}: ${money.format(t.income)}`, `Income ${monthLabel(m)}: ${money.format(t.income)}`) },
+  expense: { render: expenseSheet, title: (m, t) => tr(`הוצאות ${monthLabel(m)}: ${money.format(t.expense)}`, `Expenses ${monthLabel(m)}: ${money.format(t.expense)}`) },
+  net: { render: netSheet, title: m => tr(`תזרים נטו · ${monthLabel(m)}`, `Net flow · ${monthLabel(m)}`) }
 };
 
 function openSheetView(kind) {
@@ -1341,6 +2279,575 @@ $('sheet').addEventListener('click', e => {
   const box = $('sheet').getBoundingClientRect();
   if (e.clientY < box.top || e.clientY > box.bottom || e.clientX < box.left || e.clientX > box.right) $('sheet').close();
 });
+
+/* ---------- מנוע תזרים: התחלה (פונקציות טהורות, ללא DOM וללא אחסון) ---------- */
+
+/** @typedef {{mode:'salaried'|'variable', salary:number, windowMonths:number, reservePct:number, savingsGoal:number}} CashflowConfig */
+/** @typedef {{title:string, date:string, amount:number, pending?:boolean}} CashflowItem  amount באגורות */
+
+const toAgorot = shekels => Math.round(shekels * 100);
+const addMonths = (m, delta) => {
+  const [y, mo] = m.split('-').map(Number);
+  return new Date(Date.UTC(y, mo - 1 + delta, 1)).toISOString().slice(0, 7);
+};
+const INSTALLMENT = /(?:תשלום\s*)?(\d{1,2})\s*(?:מתוך|מ-)\s*(\d{1,2})/;
+function installmentOf(title) {
+  const match = String(title).match(INSTALLMENT);
+  if (!match) return null;
+  const current = Number(match[1]), total = Number(match[2]);
+  return current >= 1 && total >= current ? { current, total } : null;
+}
+const billKey = title => String(title).replace(INSTALLMENT, '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+// אותו יום, delta חודשים קדימה. יום שלא קיים בחודש היעד נחתך לסופו
+function shiftDate(date, delta) {
+  const m = addMonths(date.slice(0, 7), delta);
+  const [y, mo] = m.split('-').map(Number);
+  const last = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+  return m + '-' + String(Math.min(Number(date.slice(8)), last)).padStart(2, '0');
+}
+
+/**
+ * שורת תשלומים בקובץ אשראי: הטקסט "תשלום X מתוך Y" יכול להיות בכל עמודה, והתאריך הוא לרוב תאריך הרכישה.
+ * מחזיר את התיאור והתאריך של החיוב החודשי. billing: תאריך החיוב מהקובץ, אם יש.
+ */
+function installmentRow({ cells, title, date, billing, dateIsBilling }) {
+  const text = [title, ...cells.map(String).filter(c => c.includes('תשלום'))].find(c => /תשלום/.test(c) && installmentOf(c)) ||
+    (installmentOf(title) && /\d\s*מתוך\s*\d/.test(title) ? title : '');
+  if (!text) return null;
+  const { current, total } = installmentOf(text);
+  return {
+    title: installmentOf(title) ? title : `${title} תשלום ${current} מתוך ${total}`,
+    // בלי תאריך חיוב: התשלום ה-X ירד X-1 חודשים אחרי הרכישה (הערכה)
+    date: billing || (dateIsBilling ? date : shiftDate(date, current - 1))
+  };
+}
+
+function normalizeCashflowConfig(raw) {
+  const c = raw !== null && typeof raw === 'object' ? raw : {};
+  const positive = v => Number.isFinite(v) && v > 0 ? v : 0;
+  return {
+    mode: c.mode === 'variable' ? 'variable' : 'salaried',
+    salary: positive(c.salary),
+    windowMonths: [3, 6, 12].includes(c.windowMonths) ? c.windowMonths : 3,
+    reservePct: Number.isFinite(c.reservePct) && c.reservePct >= 0 && c.reservePct <= 90 ? c.reservePct : 30
+  };
+}
+
+/**
+ * הכנסה - קבועות - משתנות - רזרבות = נשאר. כל הסכומים באגורות.
+ * זיכוי (סכום חיובי בקטגוריה שאינה הכנסה) מקטין הוצאה, ואינו הכנסה.
+ * @param {{transactions:Array<Object>, month:string, config:CashflowConfig, isIncome:(category:string)=>boolean}} input
+ */
+function safeToSpend({ transactions, month, config, isIncome }) {
+  const inMonth = m => transactions.filter(x => x.date.startsWith(m));
+  const line = (x, sign) => ({ title: x.title, date: x.date, amount: sign * toAgorot(x.amount) });
+  const sum = list => list.reduce((total, x) => total + x.amount, 0);
+  const now = inMonth(month);
+  const isEarning = x => x.amount > 0 && isIncome(x.category);
+  const spending = now.filter(x => !isEarning(x));
+  const fixed = spending.filter(x => x.isFixed).map(x => line(x, -1));
+  const variable = spending.filter(x => !x.isFixed).map(x => line(x, -1));
+
+  // חיובים קבועים ותשלומים שעוד לא ירדו החודש, לפי החודש הקודם
+  const charged = new Set(now.filter(x => x.amount < 0).map(x => billKey(x.title)));
+  for (const x of inMonth(addMonths(month, -1))) {
+    if (x.amount >= 0 || x.isOneTime || charged.has(billKey(x.title))) continue;
+    const plan = installmentOf(x.title);
+    if (plan ? plan.current < plan.total : x.isFixed) fixed.push({ ...line(x, -1), pending: true });
+  }
+
+  let income, incomeSource, incomeItems = [], months = [];
+  if (config.mode === 'variable') {
+    months = Array.from({ length: config.windowMonths }, (_, i) => addMonths(month, -i - 1)).filter(m => inMonth(m).length);
+    const used = months.length ? months : [month];
+    incomeItems = used.flatMap(m => inMonth(m).filter(isEarning)).map(x => line(x, 1));
+    income = Math.round(sum(incomeItems) / used.length);
+    incomeSource = months.length ? 'average' : 'current';
+  } else if (config.salary) {
+    income = toAgorot(config.salary);
+    incomeSource = 'salary';
+  } else {
+    incomeItems = now.filter(isEarning).map(x => line(x, 1));
+    income = sum(incomeItems);
+    incomeSource = 'current';
+  }
+
+  // שכיר: יעד החיסכון. עצמאי: אחוז מההכנסה למס ולחיסכון
+  const reserves = config.mode === 'variable' ? Math.round(income * config.reservePct / 100) : toAgorot(config.savingsGoal || 0);
+  const fixedTotal = sum(fixed), variableTotal = sum(variable);
+  return {
+    income, incomeSource, incomeItems, months: months.length,
+    fixed: fixedTotal, fixedItems: fixed,
+    variable: variableTotal, variableItems: variable,
+    reserves, remaining: income - fixedTotal - variableTotal - reserves
+  };
+}
+/* ---------- מנוע תזרים: סוף ---------- */
+
+/* ---------- כרטיס "מותר להוציא" ---------- */
+
+function cashflowResult() {
+  return safeToSpend({
+    transactions: allItems, month: currentMonth(),
+    config: { ...settings.cashflow, savingsGoal: settings.monthlySavingsGoal },
+    isIncome: category => typeOf(category) === 'income'
+  });
+}
+const shekels = agorot => money.format(agorot / 100);
+
+function renderSafe() {
+  const r = cashflowResult();
+  $('safeTitle').textContent = tr('מותר להוציא החודש', 'Safe to spend this month');
+  $('safeAmount').textContent = shekels(r.remaining);
+  $('safeCard').classList.toggle('negative', r.remaining < 0);
+  const today = new Date();
+  const daysLeft = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate() - today.getDate() + 1;
+  $('safeNote').textContent = r.remaining < 0 ? tr('חריגה. לפירוט ◂', 'Over budget. Details ▸') :
+    tr(`כ-${shekels(Math.floor(r.remaining / daysLeft))} ליום עד סוף החודש. לפירוט ◂`, `About ${shekels(Math.floor(r.remaining / daysLeft))} a day until month end. Details ▸`);
+}
+
+function safeSheet() {
+  const r = cashflowResult(), c = settings.cashflow, variableMode = c.mode === 'variable';
+  const equation = el('div', '', 'equation');
+  for (const [label, value] of [
+    [tr('הכנסה', 'Income'), r.income], [tr('פחות קבועות', 'Minus fixed bills'), r.fixed],
+    [tr('פחות משתנות', 'Minus variable spent'), r.variable], [tr('פחות רזרבות', 'Minus reserves'), r.reserves],
+    [tr('= נשאר', '= Remaining'), r.remaining]
+  ]) {
+    const row = el('div');
+    row.append(el('span', label), el('b', shekels(value)));
+    equation.append(row);
+  }
+  const source = r.incomeSource === 'salary' ? tr('המשכורת שהגדרתם', 'Your configured salary') :
+    r.incomeSource === 'average' ? tr(`סך ההכנסות ב-${r.months} חודשים קודמים, חלקי ${r.months}`, `Total income of ${r.months} previous months, divided by ${r.months}`) :
+    tr('הכנסות שנרשמו החודש', 'Income recorded this month');
+  const reserveRule = variableMode ? tr(`${c.reservePct}% מההכנסה (מס וחיסכון)`, `${c.reservePct}% of income (tax and savings)`) :
+    tr('יעד החיסכון החודשי (בטאב "יעדים")', 'Monthly savings goal (under Goals)');
+  const group = (label, total, items) => {
+    const details = el('details'), head = el('summary');
+    head.append(el('span', label), el('b', shekels(total)));
+    details.append(head, itemList(items,
+      x => dayLabel(x.date) + (x.pending ? tr(' · צפוי, עוד לא ירד', ' · expected, not charged yet') : x.amount < 0 && items !== r.incomeItems ? tr(' · זיכוי', ' · refund') : ''),
+      x => shekels(x.amount)));
+    return details;
+  };
+
+  const form = el('div');
+  const field = (label, control) => form.append(el('label', label), control);
+  const select = (options, value) => {
+    const box = el('select');
+    box.append(...options.map(([v, text]) => new Option(text, v)));
+    box.value = value;
+    return box;
+  };
+  const number = value => Object.assign(el('input'), { type: 'number', inputMode: 'decimal', min: 0, value });
+  const mode = select([['salaried', tr('שכיר (הכנסה קבועה)', 'Salaried (fixed income)')], ['variable', tr('עצמאי / הכנסה משתנה', 'Freelancer / variable')]], c.mode);
+  const salary = number(c.salary || ''), pct = number(c.reservePct);
+  const span = select([3, 6, 12].map(n => [n, tr(`${n} חודשים`, `${n} months`)]), c.windowMonths);
+  field(tr('מצב', 'Mode'), mode);
+  if (variableMode) { field(tr('ממוצע נע על', 'Rolling average over'), span); field(tr('אחוז רזרבה', 'Reserve %'), pct); }
+  else field(tr('משכורת נטו חודשית (ריק = לפי התנועות)', 'Net monthly salary (empty = from transactions)'), salary);
+  const save = async () => {
+    try {
+      await saveSettings({ ...await getSettings(), cashflow: { mode: mode.value, salary: Number(salary.value), windowMonths: Number(span.value), reservePct: pct.value === '' ? c.reservePct : Number(pct.value) } });
+      await render();
+      openSheetView('safe');
+    } catch (e) { reportError(e); }
+  };
+  mode.onchange = save;
+  form.append(sheetButton(tr('שמירה', 'Save'), save));
+
+  return [equation,
+    el('p', `${tr('הכנסה', 'Income')}: ${source}. ${tr('רזרבות', 'Reserves')}: ${reserveRule}.`, 'muted'),
+    ...(r.incomeItems.length ? [group(tr('תנועות ההכנסה', 'Income transactions'), r.incomeItems.reduce((t, x) => t + x.amount, 0), r.incomeItems)] : []),
+    group(tr('קבועות', 'Fixed bills'), r.fixed, r.fixedItems),
+    group(tr('משתנות', 'Variable spent'), r.variable, r.variableItems),
+    el('p', tr('חיוב קבוע נספר רק אם סומן "הוצאה קבועה".', 'A bill counts as fixed only if marked "Fixed expense".'), 'muted'),
+    form];
+}
+
+/* ---------- מנוע תנועות: התחלה (פונקציות טהורות) ---------- */
+
+const merchantKey = title => String(title).normalize('NFKC').toLowerCase()
+  .replace(/["'`׳״]/g, '').replace(/(?:תשלום\s*)?\d{1,2}\s*(?:מתוך|מ-)\s*\d{1,2}/, '')
+  .replace(/ממתין|בתהליך קליטה|בתהליך|טרם נקלט|pending/g, '').replace(/\s+/g, ' ').trim();
+const isPendingTitle = title => /ממתין|בתהליך|טרם נקלט|pending/i.test(String(title));
+const dayGap = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) / 864e5;
+const pairId = (a, b) => [a.id, b.id].sort().join('|');
+
+/**
+ * duplicate: אותו חשבון, סכום ובית עסק, עד 3 ימים.
+ * pending: אחת מסומנת "ממתין", אותו בית עסק וחשבון, עד 7 ימים והפרש של עד 20%.
+ * כל תנועה מופיעה בזוג אחד לכל היותר. keep = הסופית.
+ */
+function findSuspects(items, dismissed = []) {
+  const skip = new Set(dismissed), used = new Set(), found = [], groups = new Map();
+  for (const x of items) {
+    const key = [x.accountId || x.accountType, merchantKey(x.title), Math.sign(x.amount)].join('|');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(x);
+  }
+  for (const list of groups.values()) {
+    list.sort((a, b) => a.date.localeCompare(b.date));
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+      const a = list[i], b = list[j];
+      if (used.has(a.id) || used.has(b.id) || skip.has(pairId(a, b))) continue;
+      const gap = dayGap(a.date, b.date), pendingA = isPendingTitle(a.title), pendingB = isPendingTitle(b.title);
+      let kind = '';
+      if (pendingA !== pendingB && gap <= 7 && Math.abs(a.amount - b.amount) <= Math.abs(pendingA ? b.amount : a.amount) * 0.2) kind = 'pending';
+      else if (a.amount === b.amount && gap <= 3) kind = 'duplicate';
+      if (!kind) continue;
+      const dropFirst = pendingA && !pendingB;
+      found.push({ id: pairId(a, b), kind, keep: dropFirst ? b : a, drop: dropFirst ? a : b });
+      used.add(a.id); used.add(b.id);
+    }
+  }
+  return found;
+}
+
+// הכלל הראשון שמתאים לבית העסק. כלל של הוצאה לא משנה הכנסה, ולהפך
+function applyRules(item, rules) {
+  const key = merchantKey(item.title);
+  const rule = key && rules.find(r => r.merchant === key && r.income === item.amount > 0);
+  return rule ? { ...item, category: rule.category, subcategory: rule.subcategory } : item;
+}
+
+const cleanName = v => typeof v === 'string' ? v.trim().slice(0, 30) : '';
+const RESERVED = ['__proto__', 'constructor', 'prototype'];
+function normalizeTaxonomy(raw) {
+  const s = raw !== null && typeof raw === 'object' ? raw : {};
+  const entries = o => Object.entries(o !== null && typeof o === 'object' ? o : {}).filter(([k]) => cleanName(k) && !RESERVED.includes(k));
+  const texts = v => Array.isArray(v) ? [...new Set(v.filter(x => typeof x === 'string'))] : [];
+  return {
+    categoryMeta: Object.fromEntries(entries(s.categoryMeta).map(([k, v]) => [k, {
+      color: /^#[0-9a-f]{6}$/i.test(v && v.color) ? v.color : '', icon: [...String((v && v.icon) || '')].slice(0, 4).join('') }])),
+    subcategories: Object.fromEntries(entries(s.subcategories).map(([k, v]) => [k, texts(v).map(cleanName).filter(Boolean)])),
+    rules: (Array.isArray(s.rules) ? s.rules : []).filter(r => r && typeof r.merchant === 'string' && r.merchant && cleanName(r.category))
+      .map(r => ({ merchant: r.merchant, category: cleanName(r.category), subcategory: cleanName(r.subcategory), income: r.income === true })),
+    dismissed: texts(s.dismissed),
+    ignoredHashes: texts(s.ignoredHashes)
+  };
+}
+/* ---------- מנוע תנועות: סוף ---------- */
+
+/* ---------- קטגוריות, כללים וכפילויות ---------- */
+
+const metaOf = category => Object.hasOwn(settings.categoryMeta, category) ? settings.categoryMeta[category] : { color: '', icon: '' };
+const categoryLabel = category => [metaOf(category).icon, tx(category)].filter(Boolean).join(' ');
+const subsOf = category => Object.hasOwn(settings.subcategories, category) ? settings.subcategories[category] : [];
+
+function fillSubs(select, category, value = '') {
+  const list = [...new Set([...subsOf(category), ...(value ? [value] : [])])];
+  select.replaceChildren(new Option(tr('— ללא תת-קטגוריה —', '— no sub-category —'), ''), ...list.map(n => new Option(n, n)));
+  select.value = value;
+}
+
+const updateSettings = async change => saveSettings(change(await getSettings()));
+
+// שומר שינוי סיווג, ומציע להפוך אותו לכלל לכל בתי העסק התואמים (עבר ועתיד)
+async function recategorize(changed) {
+  const keys = new Map();
+  for (const x of changed) {
+    const key = merchantKey(x.title);
+    if (key && x.accountType !== 'cash') keys.set(key + '|' + (x.amount > 0), { merchant: key, income: x.amount > 0, category: x.category, subcategory: x.subcategory || '' });
+  }
+  const rules = [...keys.values()];
+  const ids = new Set(changed.map(x => x.id));
+  const others = allItems.filter(x => !ids.has(x.id) && rules.some(r => r.merchant === merchantKey(x.title) && r.income === x.amount > 0));
+  const apply = rules.length > 0 && confirm(tr(
+    `להחיל על כל בתי העסק התואמים (עבר ועתיד)? ${others.length} תנועות נוספות תואמות.`,
+    `Apply to all matching merchants (past & future)? ${others.length} more transactions match.`));
+  const updates = [...changed, ...(apply ? others.map(x => applyRules(x, rules)) : [])].map(normalizeTransaction);
+  await run('transactions', 'readwrite', t => { updates.forEach(x => t.objectStore('transactions').put(x)); });
+  if (apply) await updateSettings(s => ({ ...s, rules: [...rules, ...s.rules.filter(o => !rules.some(r => r.merchant === o.merchant && r.income === o.income))] }));
+}
+
+let lastMerge = null;
+
+async function mergePair({ keep, drop }) {
+  const merged = normalizeTransaction({ ...keep,
+    category: keep.category === 'אחר' ? drop.category : keep.category,
+    subcategory: keep.subcategory || drop.subcategory,
+    isFixed: keep.isFixed || drop.isFixed, isOneTime: keep.isOneTime || drop.isOneTime });
+  await run('transactions', 'readwrite', t => {
+    t.objectStore('transactions').put(merged);
+    t.objectStore('transactions').delete(drop.id);
+  });
+  // כדי שייבוא חוזר של אותו קובץ לא יחזיר את השורה שמוזגה
+  if (drop.importHash) await updateSettings(s => ({ ...s, ignoredHashes: [...s.ignoredHashes, drop.importHash] }));
+  lastMerge = { keep, drop };
+}
+
+async function undoMerge() {
+  const { keep, drop } = lastMerge;
+  await run('transactions', 'readwrite', t => {
+    t.objectStore('transactions').put(keep);
+    t.objectStore('transactions').put(drop);
+  });
+  await updateSettings(s => ({ ...s, ignoredHashes: s.ignoredHashes.filter(h => h !== drop.importHash), dismissed: [...s.dismissed, pairId(keep, drop)] }));
+  lastMerge = null;
+}
+
+const smallButton = (label, work) => Object.assign(el('button', label), { type: 'button', onclick: () => accountAction(work) });
+
+function renderSuspects() {
+  const found = findSuspects(allItems, settings.dismissed);
+  $('suspects').hidden = !found.length && !lastMerge;
+  const describe = x => `${dayLabel(x.date)} · ${x.title || tr('ללא תיאור', 'No description')} · ${money.format(x.amount)}`;
+  const rows = found.slice(0, 10).map(pair => {
+    const li = el('li'), actions = el('div', '', 'actions');
+    actions.append(smallButton(tr('מיזוג', 'Merge'), () => mergePair(pair)),
+      smallButton(tr('לא כפילות', 'Dismiss'), () => updateSettings(s => ({ ...s, dismissed: [...s.dismissed, pair.id] }))));
+    li.append(el('strong', pair.kind === 'pending' ? tr('ממתינה מול סופית', 'Pending vs. settled') : tr('חשד לכפילות', 'Possible duplicate')),
+      el('small', tr('נשארת: ', 'Keep: ') + describe(pair.keep)), el('small', tr('נמחקת: ', 'Remove: ') + describe(pair.drop)), actions);
+    return li;
+  });
+  $('suspects').replaceChildren(el('h2', tr(`לבדיקה (${found.length})`, `To review (${found.length})`)),
+    ...(lastMerge ? [smallButton(tr('ביטול המיזוג האחרון', 'Undo last merge'), undoMerge)] : []), ...rows);
+}
+
+/* ---------- בחירה מרובה ---------- */
+
+let selecting = false;
+const selected = new Set();
+
+function renderBulk() {
+  $('selectToggle').textContent = selecting ? tr('סיום בחירה', 'Done selecting') : tr('בחירה מרובה', 'Select');
+  $('bulkBar').hidden = !selecting;
+  $('bulkCount').textContent = tr(`נבחרו ${selected.size}`, `${selected.size} selected`);
+  $('bulkAll').textContent = tr('בחר את כל המסוננות', 'Select all filtered');
+  $('bulkApply').textContent = tr('שינוי סיווג', 'Recategorize');
+  $('bulkApply').disabled = !selected.size;
+  for (const [id, label] of [['bulkShared', tr('סימון כמשותף', 'Mark shared')], ['bulkPersonal', tr('סימון כאישי', 'Mark personal')]]) {
+    $(id).textContent = label;
+    $(id).hidden = !settings.household.enabled;
+    $(id).disabled = !selected.size;
+  }
+  const current = $('bulkCategory').value;
+  $('bulkCategory').replaceChildren(...allCategories().map(c => new Option(categoryLabel(c), c)));
+  if (current) $('bulkCategory').value = current;
+  fillSubs($('bulkSub'), $('bulkCategory').value);
+}
+
+function filteredItems() {
+  const m = $('fMonth').value, category = $('fCategory').value, fixed = $('fFixed').value;
+  const account = $('fAccount').value, from = $('fFrom').value, to = $('fTo').value;
+  const query = normalizeText($('search').value);
+  return allItems.filter(x =>
+    (!m || x.date.startsWith(m)) &&
+    (!category || x.category === category) &&
+    (!fixed || x.isFixed === (fixed === '1')) &&
+    (!account || accountOf(x) === account) &&
+    (!from || x.date >= from) && (!to || x.date <= to) &&
+    (!query || normalizeText([x.title, x.category, tx(x.category), x.subcategory || '', Math.abs(x.amount)].join(' ')).includes(query))
+  ).sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/* ---------- ניהול קטגוריות ---------- */
+
+function categoriesSheet() {
+  const name = Object.assign(el('input'), { type: 'text', maxLength: 30 });
+  const sub = Object.assign(el('input'), { type: 'text', maxLength: 30 });
+  const icon = Object.assign(el('input'), { type: 'text', maxLength: 4 });
+  const color = Object.assign(el('input'), { type: 'color', value: '#0a84ff' });
+  const pick = el('select');
+  pick.append(new Option(tr('+ קטגוריה חדשה', '+ New category'), ''), ...allCategories().map(c => new Option(categoryLabel(c), c)));
+  pick.onchange = () => {
+    name.hidden = !!pick.value;
+    const meta = metaOf(pick.value);
+    icon.value = meta.icon;
+    color.value = meta.color || '#0a84ff';
+  };
+  const reopen = async () => { await render(); openSheetView('categories'); };
+  const save = async () => {
+    const target = pick.value || cleanName(name.value);
+    if (!target || RESERVED.includes(target)) return;
+    const child = cleanName(sub.value);
+    await updateSettings(s => ({ ...s,
+      categories: [...new Set([...s.categories, target])],
+      categoryMeta: { ...s.categoryMeta, [target]: { color: color.value, icon: icon.value.trim() } },
+      subcategories: child ? { ...s.subcategories, [target]: [...(s.subcategories[target] || []), child] } : s.subcategories }));
+    await reopen();
+  };
+  const form = el('div');
+  for (const [label, control] of [[tr('קטגוריה', 'Category'), pick], ['', name], [tr('תת-קטגוריה להוספה (לא חובה)', 'Sub-category to add (optional)'), sub], [tr('אייקון (אימוג\'י)', 'Icon (emoji)'), icon], [tr('צבע', 'Color'), color]]) {
+    if (label) form.append(el('label', label));
+    form.append(control);
+  }
+  name.placeholder = tr('שם הקטגוריה', 'Category name');
+  form.append(sheetButton(tr('שמירה', 'Save'), () => save().catch(reportError)));
+
+  const custom = settings.categories.filter(c => !DEFAULT_SETTINGS.categories.includes(c));
+  const remove = category => smallButton(tr(`מחיקת ${category}`, `Delete ${category}`), async () => {
+    if (!confirm(tr(`למחוק את "${category}"? התנועות יעברו ל"אחר".`, `Delete "${category}"? Its transactions move to "Other".`))) return;
+    const moved = allItems.filter(x => x.category === category).map(x => normalizeTransaction({ ...x, category: 'אחר', subcategory: '' }));
+    await run('transactions', 'readwrite', t => { moved.forEach(x => t.objectStore('transactions').put(x)); });
+    await updateSettings(s => ({ ...s, categories: s.categories.filter(c => c !== category), rules: s.rules.filter(r => r.category !== category) }));
+    await reopen();
+  });
+  const rules = settings.rules.map(r => smallButton(`✕ ${r.merchant} → ${categoryLabel(r.category)}`, async () => {
+    await updateSettings(s => ({ ...s, rules: s.rules.filter(o => !(o.merchant === r.merchant && o.income === r.income)) }));
+    await reopen();
+  }));
+  const group = (title, buttons) => {
+    const box = el('div', '', 'actions');
+    box.append(...buttons);
+    return buttons.length ? [el('h2', title), box] : [];
+  };
+  return [form, ...group(tr('קטגוריות שלי', 'My categories'), custom.map(remove)), ...group(tr('כללים אוטומטיים', 'Auto-rules'), rules)];
+}
+
+/* ---------- מנוע משק בית: התחלה (פונקציות טהורות) ---------- */
+
+/** בעלים: 'a' (אני), 'b' (בן/בת הזוג), 'joint' (חשבון משותף) */
+const OWNERS = ['a', 'b', 'joint'];
+
+function normalizeHousehold(raw) {
+  const h = raw !== null && typeof raw === 'object' ? raw : {};
+  const name = v => typeof v === 'string' ? v.trim().slice(0, 30) : '';
+  const money = v => Number.isFinite(v) && v > 0 ? v : 0;
+  return {
+    enabled: h.enabled === true,
+    nameA: name(h.nameA), nameB: name(h.nameB),
+    ratioMode: h.ratioMode === 'income' ? 'income' : 'fixed',
+    pctA: Number.isFinite(h.pctA) && h.pctA >= 0 && h.pctA <= 100 ? h.pctA : 50,
+    incomeA: money(h.incomeA), incomeB: money(h.incomeB),
+    settled: Object.fromEntries(Object.entries(h.settled !== null && typeof h.settled === 'object' ? h.settled : {})
+      .filter(([m, v]) => /^\d{4}-\d{2}$/.test(m) && Number.isInteger(v)))
+  };
+}
+
+// החלק של a, בין 0 ל-1. יחסי להכנסה רק כששתי ההכנסות הוזנו
+const shareOfA = h => h.ratioMode === 'income' && h.incomeA && h.incomeB ? h.incomeA / (h.incomeA + h.incomeB) : h.pctA / 100;
+
+// סימון על התנועה גובר על ברירת המחדל של החשבון
+function sharingOf(item, account) {
+  return {
+    shared: item.scope ? item.scope === 'shared' : !!(account && account.shared),
+    payer: item.paidBy || (account && account.owner) || 'a'
+  };
+}
+
+/**
+ * סכומים באגורות. זיכוי מקטין את ההוצאה המשותפת. תשלום מחשבון משותף לא יוצר חוב.
+ * net חיובי: b חייב/ת ל-a. שלילי: a חייב/ת ל-b.
+ */
+function settle({ transactions, month, accounts, household, isIncome }) {
+  const byId = new Map(accounts.map(x => [x.id, x]));
+  const paid = { a: 0, b: 0, joint: 0 }, items = { a: [], b: [], joint: [] };
+  for (const x of transactions) {
+    if (!x.date.startsWith(month) || (x.amount > 0 && isIncome(x.category))) continue;
+    const { shared, payer } = sharingOf(x, byId.get(x.accountId || x.accountType));
+    if (!shared) continue;
+    paid[payer] -= Math.round(x.amount * 100);
+    items[payer].push(x);
+  }
+  const pool = paid.a + paid.b;
+  const shareA = Math.round(pool * shareOfA(household));
+  return { paid, items, pool, shareA, shareB: pool - shareA, net: paid.a - shareA };
+}
+/* ---------- מנוע משק בית: סוף ---------- */
+
+/* ---------- מצב זוגי: ממשק ---------- */
+
+const memberName = id => id === 'joint' ? tr('חשבון משותף', 'Joint account') :
+  id === 'a' ? settings.household.nameA || tr('אני', 'Me') : settings.household.nameB || tr('בן/בת הזוג', 'Partner');
+const sharedResult = () => settle({ transactions: allItems, month, accounts, household: settings.household, isIncome: c => typeOf(c) === 'income' });
+
+function owes(net) {
+  if (!net) return tr('מאוזנים', 'All square');
+  const [from, to] = net > 0 ? ['b', 'a'] : ['a', 'b'];
+  return tr(`להעברה: ${shekels(Math.abs(net))} · משלם/ת: ${memberName(from)} · מקבל/ת: ${memberName(to)}`, `To transfer: ${shekels(Math.abs(net))} · from ${memberName(from)} to ${memberName(to)}`);
+}
+
+const option = (options, value) => {
+  const box = el('select');
+  box.append(...options.map(([v, label]) => new Option(label, v)));
+  box.value = value;
+  return box;
+};
+const saveHousehold = change => accountAction(() => updateSettings(s => ({ ...s, household: { ...s.household, ...change } })));
+
+function renderHousehold() {
+  const h = settings.household;
+  $('sharedCard').hidden = !h.enabled;
+  if (h.enabled) {
+    $('sharedTitle').textContent = tr(`התחשבנות משותפת · ${monthLabel(month)}`, `Shared balance · ${monthLabel(month)}`);
+    $('sharedAmount').textContent = owes(sharedResult().net);
+  }
+  $('householdTitle').textContent = tr('מצב זוגי', 'Household mode');
+  const toggle = Object.assign(el('input'), { type: 'checkbox', checked: h.enabled, onchange: () => saveHousehold({ enabled: toggle.checked }) });
+  const label = el('label', '', 'check');
+  label.append(toggle, el('span', tr('מעקב הוצאות משותפות', 'Track shared expenses')));
+  const body = [label];
+  if (h.enabled) {
+    const field = (text, control) => body.push(el('label', text), control);
+    const input = (type, value) => Object.assign(el('input'), { type, value, maxLength: 30, min: 0 });
+    const nameA = input('text', h.nameA), nameB = input('text', h.nameB), pct = input('number', h.pctA);
+    const incomeA = input('number', h.incomeA || ''), incomeB = input('number', h.incomeB || '');
+    const mode = option([['fixed', tr('אחוז קבוע', 'Fixed ratio')], ['income', tr('יחסי להכנסה', 'Proportional to income')]], h.ratioMode);
+    field(tr('השם שלי', 'My name'), nameA);
+    field(tr('שם בן/בת הזוג', "Partner's name"), nameB);
+    field(tr('שיטת חלוקה', 'Split method'), mode);
+    const fixedBox = el('div'), incomeBox = el('div');
+    fixedBox.append(el('label', tr('החלק שלי באחוזים', 'My share %')), pct);
+    incomeBox.append(el('label', tr('ההכנסה החודשית שלי', 'My monthly income')), incomeA, el('label', tr('ההכנסה של בן/בת הזוג', "Partner's monthly income")), incomeB);
+    const show = () => { fixedBox.hidden = mode.value !== 'fixed'; incomeBox.hidden = mode.value !== 'income'; };
+    mode.onchange = show;
+    show();
+    body.push(fixedBox, incomeBox, sheetButton(tr('שמירה', 'Save'), () => saveHousehold({
+      nameA: nameA.value, nameB: nameB.value, ratioMode: mode.value, pctA: pct.value === '' ? 50 : Number(pct.value),
+      incomeA: Number(incomeA.value), incomeB: Number(incomeB.value) })));
+    body.push(el('h2', tr('החשבונות', 'Accounts')));
+    for (const a of accounts.filter(x => !x.archived)) {
+      const owner = option(OWNERS.map(o => [o, memberName(o)]), a.owner);
+      const scope = option([['personal', tr('אישי', 'Personal')], ['shared', tr('משותף', 'Shared')]], a.shared ? 'shared' : 'personal');
+      owner.setAttribute('aria-label', tr('בעל החשבון', 'Account owner'));
+      scope.setAttribute('aria-label', tr('ברירת מחדל לתנועות', 'Default for transactions'));
+      const change = () => accountAction(() => AccountRepository.update(a.id, { owner: owner.value, shared: scope.value === 'shared' }));
+      owner.onchange = scope.onchange = change;
+      body.push(el('label', accountName(a)), owner, scope);
+    }
+    body.push(el('p', tr('הנתונים נשמרים במכשיר הזה בלבד. את קובצי בן/בת הזוג מייבאים כאן, לחשבון נפרד.', "Data stays on this device. Import your partner's files here, into a separate account."), 'muted'));
+  }
+  $('householdBody').replaceChildren(...body);
+}
+
+function sharedSheet() {
+  const r = sharedResult(), h = settings.household, a = Math.round(shareOfA(h) * 100);
+  const equation = el('div', '', 'equation');
+  const line = (label, value) => {
+    const row = el('div');
+    row.append(el('span', label), el('b', value));
+    equation.append(row);
+  };
+  line(tr('שולם על ידי שניכם', 'Paid by the two of you'), shekels(r.pool));
+  for (const [id, share, pct] of [['a', r.shareA, a], ['b', r.shareB, 100 - a]]) {
+    line(tr(`${memberName(id)}: שילם/ה`, `${memberName(id)} paid`), shekels(r.paid[id]));
+    line(tr(`${memberName(id)}: החלק (${pct}%)`, `${memberName(id)}'s share (${pct}%)`), shekels(share));
+  }
+  line(tr('התוצאה', 'Result'), owes(r.net));
+  const done = h.settled[month];
+  const groups = OWNERS.filter(id => r.items[id].length).map(id => {
+    const details = el('details'), head = el('summary');
+    head.append(el('span', memberName(id)), el('b', shekels(r.paid[id])));
+    details.append(head, itemList(r.items[id], x => dayLabel(x.date) + ' · ' + categoryLabel(x.category), x => money.format(-x.amount)));
+    return details;
+  });
+  const mark = async value => {
+    const settled = { ...h.settled };
+    if (value === undefined) delete settled[month]; else settled[month] = value;
+    await saveHousehold({ settled });
+    openSheetView('shared');
+  };
+  return [equation,
+    ...(done === undefined ? (r.net ? [sheetButton(tr('סימון כהוסדר', 'Mark as settled'), () => mark(r.net))] : []) :
+      [el('p', done === r.net ? tr('החודש הוסדר ✓', 'Settled ✓') : tr(`הוסדר ${shekels(Math.abs(done))}, ומאז השתנה. הפרש: ${owes(r.net - done)}`, `Settled ${shekels(Math.abs(done))}, changed since. Difference: ${owes(r.net - done)}`)),
+        sheetButton(tr('ביטול הסימון', 'Undo settled'), () => mark(undefined), 'btn secondary')]),
+    ...groups,
+    ...(r.paid.joint ? [el('p', tr('תשלומים מהחשבון המשותף לא נכללים בהתחשבנות.', 'Joint account payments are not part of the settlement.'), 'muted')] : [])];
+}
 
 /* ---------- 50/30/20 ---------- */
 
@@ -1366,21 +2873,21 @@ function renderBudget() {
   const saving = income - need - want;
   const pct = value => income > 0 ? Math.round(value / income * 100) : 0;
   const rows = [
-    { name: 'חובה', label: 'הוצאות החובה', value: need, target: 50 },
-    { name: 'פנאי ובילויים', label: 'הוצאות הפנאי', value: want, target: 30 },
-    { name: 'חיסכון', label: 'החיסכון', value: saving, target: 20, isSaving: true }
+    { name: tr('חובה', "Needs"), label: tr('הוצאות החובה', "needs spending"), value: need, target: 50 },
+    { name: tr('פנאי ובילויים', "Wants"), label: tr('הוצאות הפנאי', "wants spending"), value: want, target: 30 },
+    { name: tr('חיסכון', "Savings"), label: tr('החיסכון', "savings"), value: saving, target: 20, isSaving: true }
   ].map(r => {
     // gap חיובי = חריגה מהיעד (בחיסכון: חוסר)
     const diff = r.value - income * r.target / 100;
     return { ...r, gap: r.isSaving ? -diff : diff };
   });
 
-  $('budgetIncome').textContent = income > 0 ? `מתוך הכנסה של ${whole.format(income)}` : 'אין הכנסות בחודש הזה, ולכן אין יעדים לחישוב.';
+  $('budgetIncome').textContent = income > 0 ? tr(`מתוך הכנסה של ${whole.format(income)}`, `Out of ${whole.format(income)} income`) : tr('אין הכנסות בחודש הזה, ולכן אין יעדים לחישוב.', 'No income this month, so no targets.');
   $('budgetBars').replaceChildren(...rows.map(r => {
     const box = Object.assign(document.createElement('div'), { className: 'budget' });
     const head = Object.assign(document.createElement('div'), { className: 'head' });
     head.append(
-      Object.assign(document.createElement('strong'), { textContent: `${r.name} (יעד ${r.target}%)` }),
+      Object.assign(document.createElement('strong'), { textContent: tr(tr(`${r.name} (יעד ${r.target}%)`, `${r.name} (target ${r.target}%)`), `${r.name} (target ${r.target}%)`) }),
       Object.assign(document.createElement('span'), { textContent: whole.format(r.value) + (income > 0 ? ` · ${pct(r.value)}%` : '') })
     );
     const track = Object.assign(document.createElement('div'), { className: 'progress' });
@@ -1396,10 +2903,10 @@ function renderBudget() {
   $('typeList').replaceChildren(...allCategories().map(category => {
     const li = document.createElement('li');
     const type = typeOf(category);
-    const button = Object.assign(document.createElement('button'), { textContent: CATEGORY_TYPES[type] });
-    button.setAttribute('aria-label', `${category}: ${CATEGORY_TYPES[type]}. החלפת סיווג`);
+    const button = Object.assign(document.createElement('button'), { textContent: tr(CATEGORY_TYPES[type], { need: 'Need', want: 'Want', income: 'Income' }[type]) });
+    button.setAttribute('aria-label', tr(`${category}: ${CATEGORY_TYPES[type]}. החלפת סיווג`, `${tx(category)}: ${tx(CATEGORY_TYPES[type])}. Change type`));
     button.onclick = () => cycleType(category);
-    li.append(Object.assign(document.createElement('span'), { textContent: category }), button);
+    li.append(Object.assign(document.createElement('span'), { textContent: tx(category) }), button);
     return li;
   }));
 }
@@ -1408,13 +2915,13 @@ function insightText(rows, income, pct) {
   if (income <= 0) return '';
   const [need, want, saving] = rows;
   const worst = rows.filter(r => r.gap >= 1).sort((a, b) => b.gap - a.gap)[0];
-  if (!worst) return `כל הכבוד: החודש אתם בתוך שלושת היעדים, עם ${pct(saving.value)}% חיסכון.`;
+  if (!worst) return tr(`כל הכבוד: החודש אתם בתוך שלושת היעדים, עם ${pct(saving.value)}% חיסכון.`, `Well done: all three targets met this month, saving ${pct(saving.value)}%.`);
   const first = worst.isSaving ?
-    (saving.value < 0 ? `החודש ההוצאות גבוהות מההכנסה ב-${whole.format(-saving.value)}.` :
-      `החודש החיסכון הוא ${pct(saving.value)}% מההכנסה (${whole.format(saving.gap)} מתחת ליעד ה-20%).`) :
-    `החודש ${worst.label} הן ${pct(worst.value)}% מההכנסה (מעל יעד ה-${worst.target}% ב-${whole.format(worst.gap)}).`;
+    (saving.value < 0 ? tr(`החודש ההוצאות גבוהות מההכנסה ב-${whole.format(-saving.value)}.`, `Expenses exceed income by ${whole.format(-saving.value)} this month.`) :
+      tr(`החודש החיסכון הוא ${pct(saving.value)}% מההכנסה (${whole.format(saving.gap)} מתחת ליעד ה-20%).`, `Savings are ${pct(saving.value)}% of income (${whole.format(saving.gap)} below the 20% target).`)) :
+    tr(`החודש ${worst.label} הן ${pct(worst.value)}% מההכנסה (מעל יעד ה-${worst.target}% ב-${whole.format(worst.gap)}).`, `This month ${worst.label} is ${pct(worst.value)}% of income (${whole.format(worst.gap)} over the ${worst.target}% target).`);
   const good = [saving, need, want].find(r => r.gap <= 0);
-  return good ? `${first} נקודה טובה: ${good.label} ביעד (${pct(good.value)}%).` : first;
+  return good ? tr(`${first} נקודה טובה: ${good.label} ביעד (${pct(good.value)}%).`, `${first} On the bright side: ${good.label} is on target (${pct(good.value)}%).`) : first;
 }
 
 async function cycleType(category) {
@@ -1425,7 +2932,7 @@ async function cycleType(category) {
     await saveSettings({ ...current, categoryTypes: { ...current.categoryTypes, [category]: next } });
     settings = await getSettings();
     renderBudget();
-  } catch (e) { setStatus('השמירה נכשלה: ' + e.message); }
+  } catch (e) { setStatus(tr('השמירה נכשלה: ', "Saving failed: ") + e.message); }
 }
 
 /* ---------- תזכורות ---------- */
@@ -1442,12 +2949,12 @@ function renderReminder() {
   $('remTimeBox').hidden = freq === 'off';
   $('icsBtn').disabled = freq === 'off';
   $('lastImportText').textContent = last ?
-    'ייבוא אחרון: ' + new Date(last).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' }) : 'עדיין לא נרשם ייבוא.';
+    tr('ייבוא אחרון: ', "Last import: ") + new Date(last).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' }) : tr('עדיין לא נרשם ייבוא.', "No import recorded yet.");
 
   const period = (freq === 'weekly' ? 7 : 1) * 864e5;
   $('reminderBanner').hidden = freq === 'off' || (last > 0 && Date.now() - last < period);
-  $('reminderText').textContent = !last ? 'תזכורת: עדיין לא נרשם ייבוא. זה זמן טוב להעלות קובץ.' :
-    `תזכורת: ${freq === 'weekly' ? 'עבר יותר משבוע' : 'עבר יותר מיום'} מאז הייבוא האחרון. זה זמן טוב לבדוק הוצאות.`;
+  $('reminderText').textContent = !last ? tr('תזכורת: עדיין לא נרשם ייבוא. זה זמן טוב להעלות קובץ.', "Reminder: no import yet. A good time to upload a file.") :
+    tr(`תזכורת: ${freq === 'weekly' ? 'עבר יותר משבוע' : 'עבר יותר מיום'} מאז הייבוא האחרון. זה זמן טוב לבדוק הוצאות.`, `Reminder: more than a ${freq === 'weekly' ? 'week' : 'day'} since the last import. A good time to check your spending.`);
 }
 
 async function saveReminder() {
@@ -1456,8 +2963,8 @@ async function saveReminder() {
     await saveSettings({ ...current, reminder: { freq: $('remFreq').value, day: Number($('remDay').value), time: $('remTime').value } });
     settings = await getSettings();
     renderReminder();
-    setStatus('התזכורת נשמרה. כדי לעדכן את לוח השנה, הוסיפו את האירוע מחדש.');
-  } catch (e) { setStatus('השמירה נכשלה: ' + e.message); }
+    setStatus(tr('התזכורת נשמרה. כדי לעדכן את לוח השנה, הוסיפו את האירוע מחדש.', "Reminder saved. Add the calendar event again to update it."));
+  } catch (e) { setStatus(tr('השמירה נכשלה: ', "Saving failed: ") + e.message); }
 }
 
 function buildIcs({ freq, day, time }, url, now = new Date()) {
@@ -1490,9 +2997,9 @@ function buildIcs({ freq, day, time }, url, now = new Date()) {
     'DTSTART:' + local(start),        // זמן מקומי, בלי אזור זמן: נשאר באותה שעה גם בשעון קיץ
     'DURATION:PT15M',
     'RRULE:' + rule,
-    'SUMMARY:' + esc(REMINDER_TITLE),
-    ...(url ? ['DESCRIPTION:' + esc('פתיחת האפליקציה: ' + url), 'URL:' + url] : []),
-    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(REMINDER_TITLE), 'TRIGGER:PT0M', 'END:VALARM',
+    'SUMMARY:' + esc(tx(REMINDER_TITLE)),
+    ...(url ? ['DESCRIPTION:' + esc(tr('פתיחת האפליקציה: ', "Open the app: ") + url), 'URL:' + url] : []),
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(tx(REMINDER_TITLE)), 'TRIGGER:PT0M', 'END:VALARM',
     'END:VEVENT', 'END:VCALENDAR', ''
   ].map(fold).join('\r\n');
 }
@@ -1516,19 +3023,19 @@ $('icsBtn').addEventListener('click', () => {
 
 /* ---------- יועץ אישי (מקומי בלבד) ---------- */
 
-const QUICK_QUESTIONS = ['איפה לחסוך 500₪?', 'איך אני מול היעד?', 'איפה הכסף בורח?', 'בדיקת מנויים', 'כמה הוצאתי החודש בהשוואה לרגיל?'];
+const QUICK_QUESTIONS = ['דוח מצב CFO', 'איך לחסוך 500₪?', 'איפה 80/20 שלי?', 'בדיקת קרן חירום', 'זיהוי דליפות וחריגות'];
 
 // נושאים מוכרים: ביטוי בשאלה -> קטגוריה וטיפים
 const TOPICS = [
-  { category: 'סופר', re: /סופר|מכולת|קניות אוכל|מזון לבית/, tips: [
+  { category: 'סופר', re: /סופר|מכולת|קניות אוכל|מזון לבית|grocer|supermarket/, tips: [
     'קנו עם רשימה ואחרי ארוחה, זה מקטין קניות אימפולסיביות.', 'עברו למותג הפרטי במוצרי בסיס.', 'קנייה גדולה אחת בשבוע במקום השלמות במכולת.'] },
-  { category: 'מזון ומשלוחים', re: /משלוח|וולט|wolt|תן ביס|מסעד|אוכל בחוץ|קפה/, tips: [
+  { category: 'מזון ומשלוחים', re: /משלוח|וולט|wolt|תן ביס|מסעד|אוכל בחוץ|קפה|deliver|restaurant|coffee|food/, tips: [
     'קבעו מראש מספר משלוחים לשבוע.', 'איסוף עצמי חוסך דמי משלוח, שירות וטיפ.', 'בשלו כמות כפולה והקפיאו, לערבים בלי כוח.'] },
-  { category: 'רכב ודלק', re: /דלק|רכב|תדלוק|חניה|חנייה|תחבורה/, tips: [
+  { category: 'רכב ודלק', re: /דלק|רכב|תדלוק|חניה|חנייה|תחבורה|fuel|\bcar\b|parking|transport/, tips: [
     'תדלקו בשירות עצמי ובדקו הנחות במועדון או בכרטיס.', 'בדקו לחץ אוויר בצמיגים אחת לחודש.', 'השוו מחירי ביטוח לפני החידוש.'] },
-  { category: 'קניות', re: /קניות|בגדים|אמזון|עלי אקספרס|shein|temu/, tips: [
+  { category: 'קניות', re: /קניות|בגדים|אמזון|עלי אקספרס|shein|temu|shopping|clothes|amazon/, tips: [
     'המתינו 48 שעות לפני קנייה לא דחופה.', 'מחקו כרטיס שמור מאפליקציות קניות.', 'קבעו תקציב חודשי קבוע לקניות.'] },
-  { category: 'פנאי', re: /בילוי|פנאי|חופש|טיול|הופע|סרט|בר\b/, tips: [
+  { category: 'פנאי', re: /בילוי|פנאי|חופש|טיול|הופע|סרט|בר\b|leisure|entertainment|movie|vacation/, tips: [
     'קבעו תקציב בילויים שבועי ועקבו אחריו.', 'חפשו הטבות דרך מועדונים ומקום העבודה.', 'החליפו בילוי אחד בחודש בחלופה חינמית.'] }
 ];
 
@@ -1537,7 +3044,7 @@ const NO_CUT = ['חשבונות ודיור', 'בריאות'];
 
 const chatMonth = () => document.querySelector('.tab.active').id === 'tab-goals' ? goalMonth() : month;
 const inMonth = m => allItems.filter(x => x.date.startsWith(m));
-const countLabel = n => n === 1 ? 'עסקה אחת' : `${n} עסקאות`;
+const countLabel = n => n === 1 ? tr('עסקה אחת', "1 transaction") : tr(`${n} עסקאות`, `${n} transactions`);
 const sumExpense = list => list.reduce((sum, x) => sum - x.amount, 0);
 
 function parseTarget(question) {
@@ -1545,67 +3052,201 @@ function parseTarget(question) {
   return match && Number(match[0]) > 0 ? Math.round(Number(match[0])) : 500;
 }
 
-function savingPlan(m, target) {
-  const list = inMonth(m).filter(x => x.amount < 0 && typeOf(x.category) !== 'income');
-  // מנויים: חיובים חוזרים בפנאי או בתקשורת שחויבו בחודש הנבחר
-  const inThisMonth = new Set(list.map(x => normalizeText(x.title)));
-  const subs = findRecurring()
-    .filter(r => ['פנאי', 'תקשורת'].includes(r.category) && inThisMonth.has(normalizeText(r.title)))
-    .map(r => ({ name: r.title, base: r.amount, cap: r.amount, sub: true }));
-  const subNames = new Set(subs.map(s => normalizeText(s.name)));
-  const byCategory = new Map();
-  for (const x of list) {
-    if (x.isFixed || x.isOneTime || NO_CUT.includes(x.category) || subNames.has(normalizeText(x.title))) continue;
-    byCategory.set(x.category, (byCategory.get(x.category) || 0) - x.amount);
-  }
-  const categories = [...byCategory].map(([name, base]) =>
-    ({ name, base, cap: base * (typeOf(name) === 'need' ? 0.2 : 0.5) }));
-  const picked = [...categories, ...subs].sort((a, b) => b.cap - a.cap).slice(0, 3);
-  if (!picked.length) return `ב${monthLabel(m)} אין הוצאות משתנות או מנויים שאפשר לקצץ בהם. בחרו חודש עם נתונים או ייבאו קובץ.`;
+/* ---------- ארגז כלים של CFO ---------- */
 
-  const capacity = picked.reduce((sum, p) => sum + p.cap, 0);
-  const ratio = Math.min(1, target / capacity);
-  let total = 0;
-  const lines = picked.map((p, i) => {
-    const cut = Math.round(p.cap * ratio);
-    total += cut;
-    const label = p.sub ? `מנוי ${p.name}` : p.name;
-    return `${i + 1}. ${label}: לקצץ ${whole.format(cut)} מתוך ${whole.format(p.base)} (${Math.round(cut / p.base * 100)}%)` +
-      (p.sub ? ' · לבטל או לעבור לחבילה זולה' : '');
-  });
+// הוצאה משתנה: לא קבועה, לא חד-פעמית ולא בקטגוריית הכנסה
+const isVariable = x => x.amount < 0 && !x.isFixed && !x.isOneTime && typeOf(x.category) !== 'income';
+
+function groupSum(list, keyOf) {
+  const map = new Map();
+  for (const x of list) {
+    const [key, label] = keyOf(x);
+    const entry = map.get(key) || { label, sum: 0, count: 0 };
+    entry.sum -= x.amount;
+    entry.count++;
+    map.set(key, entry);
+  }
+  return [...map.values()].sort((a, b) => b.sum - a.sum);
+}
+const byCategoryKey = x => [x.category, x.category];
+const byShopKey = x => [normalizeText(x.title), x.title || tr('ללא תיאור', "No description")];
+
+// חיובים חוזרים בפנאי ובתקשורת שחויבו בחודש הנבחר
+function activeSubs(m) {
+  const names = new Set(inMonth(m).filter(x => x.amount < 0).map(x => normalizeText(x.title)));
+  return findRecurring().filter(r => ['פנאי', 'תקשורת'].includes(r.category) && names.has(normalizeText(r.title)));
+}
+
+const TRACKS = [
+  { name: 'שמרני (קל)', want: 0.1, need: 0.05, subs: 0 },
+  { name: 'מאוזן (מומלץ)', want: 0.25, need: 0.1, subs: 1 },
+  { name: 'אגרסיבי (מקסימום)', want: 0.5, need: 0.2, subs: Infinity }
+];
+
+// only: סט קטגוריות כשהשאלה על הוצאה מסוימת
+function tracksAnswer(m, target, only) {
+  const base = baseline(m);
+  const subs = activeSubs(m).filter(s => !only || only.has(s.category)).sort((a, b) => a.amount - b.amount);
+  const subNames = new Set(subs.map(s => normalizeText(s.title)));
+  const categories = groupSum(base.items.filter(x => isVariable(x) && !NO_CUT.includes(x.category) &&
+    !subNames.has(normalizeText(x.title)) && (!only || only.has(x.category))), byCategoryKey)
+    .map(c => ({ name: c.label, monthly: c.sum / base.count }));
+  if (!categories.length && !subs.length) return tr('אין בנתונים הוצאות משתנות או מנויים שאפשר לקצץ בהם. בחרו חודש עם נתונים או ייבאו קובץ.', "No variable expenses or subscriptions to cut. Pick a month with data or import a file.");
+  const lines = [target ? tr(`3 מסלולים מול יעד של ${whole.format(target)} בחודש (לפי ${base.label}):`, `3 paths toward ${whole.format(target)} a month (based on ${base.label}):`) : tr(`3 מסלולים (לפי ${base.label}):`, `3 paths (based on ${base.label}):`)];
+  for (const t of TRACKS) {
+    const cuts = categories.map(c => ({ ...c, cut: c.monthly * (typeOf(c.name) === 'need' ? t.need : t.want) }))
+      .sort((a, b) => b.cut - a.cut).slice(0, 3);
+    // שמרני: בלי ביטולים. מאוזן: המנוי הקטן ביותר. אגרסיבי: כולם
+    const cancel = subs.slice(0, t.subs);
+    const total = Math.round(cuts.reduce((sum, c) => sum + c.cut, 0) + cancel.reduce((sum, s) => sum + s.amount, 0));
+    const top = cuts[0];
+    lines.push('', tr(`▪ ${t.name}: ${whole.format(total)} בחודש · ${whole.format(total * 12)} בשנה`, `▪ ${tx(t.name)}: ${whole.format(total)} a month · ${whole.format(total * 12)} a year`) +
+      (target ? (total >= target ? tr(' · מכסה את היעד ✓', " · meets the target ✓") : tr(` · חסרים ${whole.format(target - total)}`, ` · ${whole.format(target - total)} short`)) : ''));
+    for (const c of cuts) lines.push(tr(`  ${c.name}: פחות ${whole.format(c.cut)} מתוך ${whole.format(c.monthly)}`, `  ${tx(c.name)}: ${whole.format(c.cut)} less out of ${whole.format(c.monthly)}`));
+    for (const s of cancel) lines.push(tr(`  לבטל או להוזיל: ${s.title} (${whole.format(s.amount)})`, `  Cancel or downgrade: ${s.title} (${whole.format(s.amount)})`));
+    lines.push(tr('  השבוע: ', "  This week: ") + (cancel.length ? tr(`לבטל או להתמקח על ${cancel[cancel.length - 1].title}.`, `cancel or renegotiate ${cancel[cancel.length - 1].title}.`) :
+      top ? tr(`תקרה שבועית ל${top.name}: ${whole.format((top.monthly - top.cut) * 12 / 52)}.`, `weekly cap for ${tx(top.name)}: ${whole.format((top.monthly - top.cut) * 12 / 52)}.`) : tr('לעבור על רשימת המנויים.', "review your subscriptions.")));
+  }
+  return lines.join('\n');
+}
+
+function paretoAnswer(m) {
+  const base = baseline(m);
+  const list = base.items.filter(isVariable);
+  const total = sumExpense(list);
+  if (total <= 0) return tr('אין הוצאות משתנות בנתונים.', "No variable expenses in the data.");
+  const block = (title, groups) => {
+    let sum = 0;
+    const top = [];
+    for (const g of groups) {
+      if (sum >= total * 0.8) break;
+      top.push(g);
+      sum += g.sum;
+    }
+    const fifth = groups.slice(0, Math.ceil(groups.length * 0.2));
+    const share = Math.round(fifth.reduce((s, g) => s + g.sum, 0) / total * 100);
+    return [
+      tr(`${title}: ${top.length} מתוך ${groups.length} יוצרים ${Math.round(sum / total * 100)}% (20% המובילים: ${share}%)`, `${title}: ${top.length} of ${groups.length} make up ${Math.round(sum / total * 100)}% (top 20%: ${share}%)`),
+      ...top.slice(0, 5).map((g, i) => tr(`${i + 1}. ${g.label}: ${whole.format(g.sum / base.count)} בחודש (${Math.round(g.sum / total * 100)}%)`, `${i + 1}. ${tx(g.label)}: ${whole.format(g.sum / base.count)} a month (${Math.round(g.sum / total * 100)}%)`)),
+      ...(top.length > 5 ? [tr(`ועוד ${top.length - 5}.`, `And ${top.length - 5} more.`)] : [])
+    ];
+  };
+  const categories = groupSum(list, byCategoryKey);
   return [
-    `תוכנית לחיסכון של ${whole.format(target)} בחודש, לפי ${monthLabel(m)}:`,
-    ...lines,
-    `סה"כ: ${whole.format(total)} בחודש · ${whole.format(total * 12)} בשנה`,
-    ...(capacity < target ? [`זה המקסימום הסביר מ-3 הסעיפים האלה. חסרים ${whole.format(target - total)}.`] : [])
+    tr(`80/20 בהוצאות המשתנות (לפי ${base.label}), סה"כ ${whole.format(total / base.count)} בחודש:`, `80/20 of variable expenses (based on ${base.label}), total ${whole.format(total / base.count)} a month:`),
+    '', ...block(tr('קטגוריות', "Categories"), categories),
+    '', ...block(tr('בתי עסק', "Businesses"), groupSum(list, byShopKey)),
+    '', tr(`המנוף: 20% פחות ב${categories[0].label} = ${whole.format(categories[0].sum / base.count * 0.2 * 12)} בשנה.`, `Lever: 20% less on ${tx(categories[0].label)} = ${whole.format(categories[0].sum / base.count * 0.2 * 12)} a year.`)
+  ].join('\n');
+}
+
+// ממוצעים חודשיים לתזרים ולנקודת איזון
+function cashflow(m) {
+  const base = baseline(m);
+  const avg = list => sumExpense(list) / base.count;
+  const income = base.items.reduce((sum, x) => sum + Math.max(0, x.amount), 0) / base.count;
+  const expense = avg(base.items.filter(x => x.amount < 0));
+  return { base, income, expense, net: income - expense,
+    fixed: avg(base.items.filter(x => x.amount < 0 && x.isFixed && !x.isOneTime)),
+    essential: avg(base.items.filter(isEssential)) };
+}
+
+function cfoReport(m) {
+  const c = cashflow(m);
+  const fund = settings.emergencyFund;
+  const top = groupSum(c.base.items.filter(isVariable), byCategoryKey)[0];
+  const gap = months => Math.max(0, c.essential * months - fund);
+  return [
+    tr(`דוח מצב CFO (לפי ${c.base.label}, ממוצע חודשי):`, `CFO status report (based on ${c.base.label}, monthly average):`),
+    tr(`הכנסות ${whole.format(c.income)} · הוצאות ${whole.format(c.expense)} · תזרים נטו ${whole.format(c.net)}`, `Income ${whole.format(c.income)} · expenses ${whole.format(c.expense)} · net ${whole.format(c.net)}`),
+    c.income > 0 ? tr(`שיעור חיסכון: ${Math.round(c.net / c.income * 100)}% (יעד: 20% ומעלה)`, `Savings rate: ${Math.round(c.net / c.income * 100)}% (target: 20%+)`) : tr('אין הכנסות בנתונים, ולכן אין שיעור חיסכון.', "No income in the data, so no savings rate."),
+    '',
+    tr('נקודת איזון:', "Break-even:"),
+    tr(`קבועות בלבד: ${whole.format(c.fixed)} · קבועות וחובה: ${whole.format(c.essential)}`, `Fixed only: ${whole.format(c.fixed)} · fixed and essential: ${whole.format(c.essential)}`),
+    tr(`הכנסה מינימלית לאיזון בקצב הנוכחי: ${whole.format(c.expense)}`, `Minimum income to break even at this pace: ${whole.format(c.expense)}`),
+    ...(c.income > 0 ? [tr(`מרווח ביטחון מעל קבועות וחובה: ${whole.format(c.income - c.essential)}`, `Safety margin above fixed and essential: ${whole.format(c.income - c.essential)}`)] : []),
+    '',
+    tr(`קרן חירום (בצד: ${whole.format(fund)}): חסרים ${whole.format(gap(3))} ל-3 חודשים, ${whole.format(gap(6))} ל-6 חודשים.`, `Emergency fund (saved: ${whole.format(fund)}): ${whole.format(gap(3))} short of 3 months, ${whole.format(gap(6))} short of 6.`),
+    ...(top ? ['', tr(`הסעיף המשתנה הגדול: ${top.label}, ${whole.format(top.sum / c.base.count)} בחודש.`, `Largest variable item: ${tx(top.label)}, ${whole.format(top.sum / c.base.count)} a month.`)] : []),
+    c.net < 0 ? tr(`שורה תחתונה: גירעון של ${whole.format(-c.net)} בחודש. קודם סוגרים אותו.`, `Bottom line: a ${whole.format(-c.net)} monthly deficit. Close it first.`) :
+      gap(3) > 0 ? tr('שורה תחתונה: יש עודף. להעביר אותו אוטומטית לקרן החירום.', "Bottom line: there is a surplus. Move it to the emergency fund automatically.") :
+      tr('שורה תחתונה: הבסיס יציב. להגדיל את החיסכון.', "Bottom line: the base is stable. Increase savings.")
+  ].join('\n');
+}
+
+// "אם אקנה ב-1,500" - השפעה על החודש, השנה וקרן החירום
+function purchaseAnswer(m, price, monthly) {
+  const c = cashflow(m);
+  const t = totals(m);
+  const net = t.income - t.expense;
+  const after = net - price;
+  const goal = settings.monthlySavingsGoal;
+  return [
+    monthly ? tr(`הוצאה חדשה של ${whole.format(price)} בכל חודש:`, `A new ${whole.format(price)} expense every month:`) : tr(`קנייה של ${whole.format(price)}:`, `A ${whole.format(price)} purchase:`),
+    tr(`${monthLabel(m)}: תזרים נטו ${whole.format(net)} ← ${whole.format(after)}${m === currentMonth() ? ' (החודש עוד לא הסתיים)' : ''}`, `${monthLabel(m)}: net flow ${whole.format(net)} → ${whole.format(after)}${m === currentMonth() ? ' (month not over)' : ''}`),
+    monthly ? tr(`בשנה: ${whole.format(price * 12)} פחות. עודף שנתי צפוי: ${whole.format((c.net - price) * 12)}`, `Per year: ${whole.format(price * 12)} less. Expected yearly surplus: ${whole.format((c.net - price) * 12)}`) :
+      tr(`בשנה: עודף צפוי ${whole.format(c.net * 12)} ← ${whole.format(c.net * 12 - price)}`, `Per year: expected surplus ${whole.format(c.net * 12)} → ${whole.format(c.net * 12 - price)}`),
+    ...(goal ? [after >= goal ? tr(`עדיין עומדים ביעד החיסכון (${whole.format(goal)}).`, `You still meet the savings goal (${whole.format(goal)}).`) : tr(`יחסרו ${whole.format(goal - after)} ליעד החיסכון.`, `You will be ${whole.format(goal - after)} short of the savings goal.`)] : []),
+    monthly ? (c.net >= price ? tr('העודף הממוצע מכסה את זה.', "Your average surplus covers it.") : tr('העודף הממוצע לא מכסה את זה. זה יוצר גירעון.', "Your average surplus doesn't cover it. This creates a deficit.")) :
+      c.net > 0 ? tr(`זמן להחזיר את הסכום מהעודף הממוצע: ${(price / c.net).toFixed(1)} חודשים.`, `Time to earn it back from the average surplus: ${(price / c.net).toFixed(1)} months.`) :
+      tr('אין עודף ממוצע, ולכן הקנייה תגיע מהמינוס או מהחסכונות. לדחות.', "No average surplus, so it would come from overdraft or savings. Postpone.")
+  ].join('\n');
+}
+
+// אפקט הלאטה, מנויים כפולים וקפיצות
+function leakScan(m) {
+  const list = inMonth(m).filter(x => x.amount < 0 && !x.isOneTime && typeOf(x.category) !== 'income');
+  const latte = groupSum(list.filter(x => !x.isFixed && -x.amount <= 80), byShopKey).filter(g => g.count >= 3).slice(0, 5);
+  // אותו עסק ואותו סכום יותר מפעם אחת בחודש, בחיוב קבוע או בחיוב חוזר
+  const known = new Set(findRecurring().map(r => normalizeText(r.title)));
+  const twice = groupSum(list.filter(x => x.isFixed || (known.has(normalizeText(x.title)) && -x.amount > 30)),
+    x => [normalizeText(x.title) + '|' + x.amount, x.title || tr('ללא תיאור', "No description")]).filter(g => g.count > 1);
+  const services = [
+    [tr('סטרימינג וידאו', "Video streaming"), /netflix|נטפליקס|disney|דיסני|apple ?tv|prime video|hbo|yes\+|sting|סטינג/],
+    [tr('מוזיקה', "Music"), /spotify|ספוטיפיי|apple music|youtube|deezer/],
+    [tr('אחסון בענן', "Cloud storage"), /icloud|google one|google storage|dropbox/]
+  ];
+  const subs = findRecurring();
+  const active = activeSubs(m);
+  const overlap = services.map(([name, re]) => [name, subs.filter(s => re.test(normalizeText(s.title)))]).filter(([, l]) => l.length > 1);
+  const latteSum = latte.reduce((sum, g) => sum + g.sum, 0);
+  return [
+    tr(`דליפות ב${monthLabel(m)}:`, `Leaks in ${monthLabel(m)}:`),
+    ...(latte.length ? [tr(`קניות קטנות שחוזרות: ${whole.format(latteSum)} בחודש, כ-${whole.format(latteSum * 12)} בשנה`, `Small repeat purchases: ${whole.format(latteSum)} a month, about ${whole.format(latteSum * 12)} a year`),
+      ...latte.map(g => tr(`• ${g.label}: ${g.count} פעמים, ${whole.format(g.sum)}`, `• ${g.label}: ${g.count} times, ${whole.format(g.sum)}`))] : [tr('לא זוהו קניות קטנות חוזרות (3 ומעלה, עד ₪80).', "No small repeat purchases found (3+, up to ₪80).")]),
+    ...(twice.length ? [tr('חשד לחיוב כפול:', "Possible double charges:"), ...twice.map(g => tr(`• ${g.label}: ${g.count} חיובים, ${whole.format(g.sum)}`, `• ${g.label}: ${g.count} charges, ${whole.format(g.sum)}`))] : []),
+    ...(overlap.length ? [tr('מנויים חופפים:', "Overlapping subscriptions:"), ...overlap.map(([name, l]) => `• ${name}: ${l.map(s => `${s.title} (${whole.format(s.amount)})`).join(', ')}`)] : []),
+    ...(active.length ? [tr(`מנויים פעילים (פנאי ותקשורת): ${active.length}, כ-${whole.format(active.reduce((sum, r) => sum + r.yearly, 0))} בשנה.`, `Active subscriptions (leisure and telecom): ${active.length}, about ${whole.format(active.reduce((sum, r) => sum + r.yearly, 0))} a year.`)] : []),
+    '',
+    anomaliesAnswer(m)
   ].join('\n');
 }
 
 function searchAnswer(m, term) {
   const topic = TOPICS.find(t => t.re.test(term));
   const find = word => {
-    const category = allCategories().find(c => normalizeText(c) === word) ||
+    const category = allCategories().find(c => normalizeText(c) === word || normalizeText(tx(c)) === word) ||
       (topic && topic.category) ||
       allCategories().find(c => normalizeText(c).split(/[ \/]/).some(part => part === word || part === 'ו' + word));
     // שם עסק מפורש (למשל וולט) עדיף על הקטגוריה הרחבה שלו
     const byTitle = x => normalizeText(x.title).includes(word);
     const useTitle = allItems.some(x => x.amount < 0 && byTitle(x)) && (!category || !normalizeText(category).includes(word));
     if (!useTitle && !category) return null;
-    return { label: useTitle ? `"${word}"` : `קטגוריית ${category}`, match: useTitle ? byTitle : x => x.category === category };
+    return { label: useTitle ? `"${word}"` : tr(`קטגוריית ${category}`, `category ${tx(category)}`), match: useTitle ? byTitle : x => x.category === category };
   };
   // "בוולט" -> "וולט": מסירים אות שימוש רק אם כך נמצא שם עסק
   const titleHas = word => allItems.some(x => x.amount < 0 && normalizeText(x.title).includes(word));
   const bare = /^[בלה]./.test(term) ? term.slice(1) : '';
   const found = bare && !titleHas(term) && titleHas(bare) ? find(bare) : find(term) || (bare ? find(bare) : null);
-  if (!found) return `לא מצאתי תנועות או קטגוריה שמתאימות ל"${term}".`;
+  if (!found) return tr(`לא מצאתי תנועות או קטגוריה שמתאימות ל"${term}".`, `No transactions or category match "${term}".`);
   const get = key => inMonth(key).filter(x => x.amount < 0 && found.match(x));
   const now = get(m), before = get(shiftMonth(m, -1));
   const diff = sumExpense(now) - sumExpense(before);
   return [
-    `${found.label} ב${monthLabel(m)}: ${money.format(sumExpense(now))} (${countLabel(now.length)}).`,
-    before.length ? `בחודש הקודם: ${money.format(sumExpense(before))} (${countLabel(before.length)}). ` +
-      (Math.round(diff) ? `${diff > 0 ? 'עלייה' : 'ירידה'} של ${money.format(Math.abs(diff))}.` : 'ללא שינוי.')
-      : 'בחודש הקודם לא היו תנועות כאלה.'
+    tr(`${found.label} ב${monthLabel(m)}: ${money.format(sumExpense(now))} (${countLabel(now.length)}).`, `${found.label} in ${monthLabel(m)}: ${money.format(sumExpense(now))} (${countLabel(now.length)}).`),
+    before.length ? tr(`בחודש הקודם: ${money.format(sumExpense(before))} (${countLabel(before.length)}). `, `Previous month: ${money.format(sumExpense(before))} (${countLabel(before.length)}). `) +
+      (Math.round(diff) ? tr(`${diff > 0 ? 'עלייה' : 'ירידה'} של ${money.format(Math.abs(diff))}.`, `${diff > 0 ? 'Up' : 'Down'} ${money.format(Math.abs(diff))}.`) : tr('ללא שינוי.', "No change."))
+      : tr('בחודש הקודם לא היו תנועות כאלה.', "No such transactions the month before.")
   ].join('\n');
 }
 
@@ -1614,17 +3255,17 @@ function compareAnswer(m) {
   const now = totals(m), before = totals(shiftMonth(m, -1));
   const regular = t => t.expense - t.oneTime;
   const head = [
-    `ב${monthLabel(m)} הוצאתם ${whole.format(now.expense)}:`,
-    `שוטף וקבועות ${whole.format(regular(now))} · חד-פעמי ${whole.format(now.oneTime)}`
+    tr(`ב${monthLabel(m)} הוצאתם ${whole.format(now.expense)}:`, `In ${monthLabel(m)} you spent ${whole.format(now.expense)}:`),
+    tr(`שוטף וקבועות ${whole.format(regular(now))} · חד-פעמי ${whole.format(now.oneTime)}`, `Running and fixed ${whole.format(regular(now))} · one-time ${whole.format(now.oneTime)}`)
   ];
-  if (!hasData(shiftMonth(m, -1))) return [...head, 'חודש ראשון למעקב, ולכן אין עדיין "רגיל" להשוות אליו.'].join('\n');
+  if (!hasData(shiftMonth(m, -1))) return [...head, tr('חודש ראשון למעקב, ולכן אין עדיין "רגיל" להשוות אליו.', "First tracked month, so there is no \"usual\" to compare with yet.")].join('\n');
   const diff = Math.round(regular(now) - regular(before));
   return [
     ...head,
-    `בחודש הקודם: שוטף וקבועות ${whole.format(regular(before))} · חד-פעמי ${whole.format(before.oneTime)}`,
-    !diff ? 'בלי החד-פעמיות, ההוצאה זהה לרגיל.' :
-      `בלי החד-פעמיות, ${diff > 0 ? 'יותר' : 'פחות'} ב-${whole.format(Math.abs(diff))} מהרגיל.`,
-    ...(m === currentMonth() ? ['שימו לב: החודש עוד לא הסתיים.'] : [])
+    tr(`בחודש הקודם: שוטף וקבועות ${whole.format(regular(before))} · חד-פעמי ${whole.format(before.oneTime)}`, `Previous month: running and fixed ${whole.format(regular(before))} · one-time ${whole.format(before.oneTime)}`),
+    !diff ? tr('בלי החד-פעמיות, ההוצאה זהה לרגיל.', "Excluding one-time items, spending matches the usual.") :
+      tr(`בלי החד-פעמיות, ${diff > 0 ? 'יותר' : 'פחות'} ב-${whole.format(Math.abs(diff))} מהרגיל.`, `Excluding one-time items, ${whole.format(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than usual.`),
+    ...(m === currentMonth() ? [tr('שימו לב: החודש עוד לא הסתיים.', "Note: the month is not over yet.")] : [])
   ].join('\n');
 }
 
@@ -1635,12 +3276,12 @@ function goalAnswer(m) {
   const { need, want, income } = budgetTotals(m);
   const pct = v => Math.round(v / income * 100) + '%';
   return [
-    `תמונת מצב ל${monthLabel(m)}:`,
-    `הכנסות ${whole.format(t.income)} · הוצאות ${whole.format(t.expense)} · נטו ${whole.format(saved)}`,
-    income > 0 ? `50/30/20 אצלכם: חובה ${pct(need)} · פנאי ${pct(want)} · חיסכון ${pct(income - need - want)}` : 'אין הכנסות בחודש הזה, ולכן אין חישוב 50/30/20.',
-    !goal ? 'לא הוגדר יעד חיסכון. אפשר להגדיר בלשונית "יעדים".' :
-      saved >= goal ? `עומדים ביעד של ${whole.format(goal)}, עם עודף של ${whole.format(saved - goal)}.` :
-      `חסרים ${whole.format(goal - saved)} ליעד של ${whole.format(goal)}.`
+    tr(`תמונת מצב ל${monthLabel(m)}:`, `Snapshot for ${monthLabel(m)}:`),
+    tr(`הכנסות ${whole.format(t.income)} · הוצאות ${whole.format(t.expense)} · נטו ${whole.format(saved)}`, `Income ${whole.format(t.income)} · expenses ${whole.format(t.expense)} · net ${whole.format(saved)}`),
+    income > 0 ? tr(`50/30/20 אצלכם: חובה ${pct(need)} · פנאי ${pct(want)} · חיסכון ${pct(income - need - want)}`, `Your 50/30/20: needs ${pct(need)} · wants ${pct(want)} · savings ${pct(income - need - want)}`) : tr('אין הכנסות בחודש הזה, ולכן אין חישוב 50/30/20.', "No income this month, so no 50/30/20."),
+    !goal ? tr('לא הוגדר יעד חיסכון. אפשר להגדיר בלשונית "יעדים".', "No savings goal set. You can set one under Goals.") :
+      saved >= goal ? tr(`עומדים ביעד של ${whole.format(goal)}, עם עודף של ${whole.format(saved - goal)}.`, `You meet the ${whole.format(goal)} goal, with ${whole.format(saved - goal)} to spare.`) :
+      tr(`חסרים ${whole.format(goal - saved)} ליעד של ${whole.format(goal)}.`, `${whole.format(goal - saved)} short of the ${whole.format(goal)} goal.`)
   ].join('\n');
 }
 
@@ -1648,64 +3289,233 @@ function subscriptionsAnswer(m) {
   const recurring = findRecurring();
   const names = new Set(recurring.map(r => normalizeText(r.title)));
   const fixed = inMonth(m).filter(x => x.amount < 0 && x.isFixed && !names.has(normalizeText(x.title)));
-  if (!recurring.length && !fixed.length) return 'לא זוהו חיובים חוזרים. נדרשים נתונים משני חודשים לפחות, או סימון תנועות כ"הוצאה קבועה".';
+  if (!recurring.length && !fixed.length) return tr('לא זוהו חיובים חוזרים. נדרשים נתונים משני חודשים לפחות, או סימון תנועות כ"הוצאה קבועה".', "No recurring charges found. Two months of data are needed, or mark transactions as fixed.");
   const monthly = recurring.reduce((sum, r) => sum + r.amount, 0) + sumExpense(fixed);
-  const line = (title, amount) => `• ${title}: ${money.format(amount)} בחודש · ${whole.format(amount * 12)} בשנה`;
+  const line = (title, amount) => tr(`• ${title}: ${money.format(amount)} בחודש · ${whole.format(amount * 12)} בשנה`, `• ${title}: ${money.format(amount)} a month · ${whole.format(amount * 12)} a year`);
   return [
-    ...(recurring.length ? ['חיובים חוזרים:', ...recurring.map(r => line(r.title, r.amount))] : []),
-    ...(fixed.length ? [`קבועות נוספות ב${monthLabel(m)}:`, ...fixed.map(x => line(x.title || 'ללא תיאור', -x.amount))] : []),
-    `סה"כ: ${whole.format(monthly)} בחודש · ${whole.format(monthly * 12)} בשנה`
+    ...(recurring.length ? [tr('חיובים חוזרים:', "Recurring charges:"), ...recurring.map(r => line(r.title, r.amount))] : []),
+    ...(fixed.length ? [tr(`קבועות נוספות ב${monthLabel(m)}:`, `More fixed items in ${monthLabel(m)}:`), ...fixed.map(x => line(x.title || 'ללא תיאור', -x.amount))] : []),
+    tr(`סה"כ: ${whole.format(monthly)} בחודש · ${whole.format(monthly * 12)} בשנה`, `Total: ${whole.format(monthly)} a month · ${whole.format(monthly * 12)} a year`)
   ].join('\n');
 }
 
 function leaksAnswer(m) {
   const top = inMonth(m).filter(x => x.amount < 0 && !x.isFixed && !x.isOneTime).sort((a, b) => a.amount - b.amount).slice(0, 3);
-  if (!top.length) return `אין הוצאות שוטפות ב${monthLabel(m)}.`;
+  if (!top.length) return tr(`אין הוצאות שוטפות ב${monthLabel(m)}.`, `No running expenses in ${monthLabel(m)}.`);
   const jump = compareCategories(m).filter(c => c.diff > 0).sort((a, b) => b.diff - a.diff)[0];
   return [
-    `ההוצאות השוטפות הגדולות ב${monthLabel(m)}:`,
-    ...top.map((x, i) => `${i + 1}. ${x.title || 'ללא תיאור'} (${x.category}): ${money.format(-x.amount)}`),
-    totals(shiftMonth(m, -1)).expense <= 0 ? 'אין נתונים מהחודש הקודם להשוואה.' :
-      !jump ? 'אף קטגוריה לא עלתה מהחודש הקודם.' :
-      `הזינוק החד ביותר: ${jump.category}, +${whole.format(jump.diff)} (${percentChange(jump)}) מהחודש הקודם.`
+    tr(`ההוצאות השוטפות הגדולות ב${monthLabel(m)}:`, `Largest running expenses in ${monthLabel(m)}:`),
+    ...top.map((x, i) => tr(`${i + 1}. ${x.title || 'ללא תיאור'} (${x.category}): ${money.format(-x.amount)}`, `${i + 1}. ${x.title || 'No description'} (${tx(x.category)}): ${money.format(-x.amount)}`)),
+    totals(shiftMonth(m, -1)).expense <= 0 ? tr('אין נתונים מהחודש הקודם להשוואה.', "No data from the previous month to compare.") :
+      !jump ? tr('אף קטגוריה לא עלתה מהחודש הקודם.', "No category went up from last month.") :
+      tr(`הזינוק החד ביותר: ${jump.category}, +${whole.format(jump.diff)} (${percentChange(jump)}) מהחודש הקודם.`, `Sharpest jump: ${tx(jump.category)}, +${whole.format(jump.diff)} (${percentChange(jump)}) from last month.`)
   ].join('\n');
 }
 
 function tipsAnswer(m, question) {
   const topic = TOPICS.find(t => t.re.test(question));
   if (!topic) return { text: [
-    'כמה טיפים כלליים:',
-    '• העבירו את סכום החיסכון ביום המשכורת, לפני שמוציאים.',
-    '• עברו פעם בחודש על המנויים ובטלו מה שלא בשימוש.',
-    '• קבעו תקציב שבועי להוצאות המשתנות.'
-  ].join('\n'), next: 'איפה הכסף בורח?' };
+    tr('כמה טיפים כלליים:', "A few general tips:"),
+    tr('• העבירו את סכום החיסכון ביום המשכורת, לפני שמוציאים.', "• Move the savings on payday, before spending."),
+    tr('• עברו פעם בחודש על המנויים ובטלו מה שלא בשימוש.', "• Review subscriptions monthly and cancel unused ones."),
+    tr('• קבעו תקציב שבועי להוצאות המשתנות.', "• Set a weekly budget for variable spending.")
+  ].join('\n'), next: tr('איפה הכסף בורח?', "Where's money leaking?") };
   const spent = sumExpense(inMonth(m).filter(x => x.amount < 0 && x.category === topic.category));
-  return { text: [`${topic.category}: ${whole.format(spent)} ב${monthLabel(m)}.`, ...topic.tips.map(t => '• ' + t)].join('\n'),
-    next: 'איפה לחסוך 500₪?' };
+  return { text: [tr(`${topic.category}: ${whole.format(spent)} ב${monthLabel(m)}.`, `${tx(topic.category)}: ${whole.format(spent)} in ${monthLabel(m)}.`), ...topic.tips.map(t => '• ' + tx(t))].join('\n'),
+    next: tr('איפה לחסוך 500₪?', "Where can I save ₪500?") };
+}
+
+/* ---------- מאמן: בסיס לחישובים ---------- */
+
+// עד 3 החודשים המלאים האחרונים שיש בהם נתונים. אם אין כאלה, החודש הנבחר (גם אם חלקי)
+function baseline(m) {
+  const months = [...new Set(allItems.map(x => x.date.slice(0, 7)))]
+    .filter(k => k <= m && k < currentMonth()).sort().slice(-3);
+  const keys = months.length ? months : [m];
+  const items = allItems.filter(x => keys.includes(x.date.slice(0, 7)));
+  const label = months.length > 1 ? tr(`ממוצע של ${months.length} חודשים מלאים`, `average of ${months.length} full months`) :
+    months.length ? monthLabel(months[0]) : tr(`${monthLabel(m)} בלבד${m === currentMonth() ? ' (חודש חלקי)' : ''}`, `${monthLabel(m)} only${m === currentMonth() ? ' (partial month)' : ''}`);
+  return { items, count: keys.length, label };
+}
+
+// חובה או קבועה, בלי חד-פעמיות
+const isEssential = x => x.amount < 0 && !x.isOneTime && (x.isFixed || typeOf(x.category) === 'need');
+
+function whatIfAnswer(m, q) {
+  const match = q.match(/(\d+(?:\.\d+)?) ?(?:%|אחוז)/);
+  const percent = Math.min(100, match ? Number(match[1]) : 20);
+  const base = baseline(m);
+  const named = new Set(TOPICS.filter(t => t.re.test(q)).map(t => t.category));
+  for (const c of allCategories()) if (q.includes(normalizeText(c)) || q.includes(normalizeText(tx(c)))) named.add(c);
+  const spend = base.items.filter(x => x.amount < 0 && !x.isOneTime && typeOf(x.category) !== 'income' &&
+    (named.size ? named.has(x.category) : !x.isFixed && typeOf(x.category) === 'want'));
+  const byCategory = new Map();
+  for (const x of spend) byCategory.set(x.category, (byCategory.get(x.category) || 0) - x.amount / base.count);
+  if (!byCategory.size) return { text: tr('לא מצאתי הוצאות בקטגוריות האלה. נסו למשל "מה אם אקצץ 20% בסופר?".', "No expenses in those categories. Try \"what if I cut groceries by 20%?\"") };
+  let total = 0;
+  const lines = [...byCategory].sort((a, b) => b[1] - a[1]).map(([category, value]) => {
+    const saved = value * percent / 100;
+    total += saved;
+    return tr(`• ${category}: ${whole.format(value)} בחודש ← חיסכון של ${whole.format(saved)}`, `• ${tx(category)}: ${whole.format(value)} a month → saves ${whole.format(saved)}`);
+  });
+  const goal = settings.monthlySavingsGoal;
+  return { text: [
+    tr(`אם תקצצו ${percent}% (לפי ${base.label}):`, `If you cut ${percent}% (based on ${base.label}):`),
+    ...lines,
+    tr(`סה"כ: ${whole.format(total)} בחודש · ${whole.format(total * 12)} בשנה`, `Total: ${whole.format(total)} a month · ${whole.format(total * 12)} a year`),
+    tr(`תזרים חודשי ממוצע: ${whole.format(cashflow(m).net)} ← ${whole.format(cashflow(m).net + total)}`, `Average monthly flow: ${whole.format(cashflow(m).net)} → ${whole.format(cashflow(m).net + total)}`),
+    ...(goal ? [tr(`זה ${Math.round(total / goal * 100)}% מיעד החיסכון החודשי שלכם.`, `That's ${Math.round(total / goal * 100)}% of your monthly savings goal.`)] : [])
+  ].join('\n'), next: percent < 30 ? tr(`מה אם אקצץ 30% ב${[...byCategory.keys()].join(' וגם ')}?`, `What if I cut 30% of ${[...byCategory.keys()].map(tx).join(' and ')}?`) : undefined };
+}
+
+function emergencyAnswer(m) {
+  const base = baseline(m);
+  const essential = sumExpense(base.items.filter(isEssential)) / base.count;
+  if (essential <= 0) return tr('לא מצאתי הוצאות חובה או קבועות. בדקו את הסיווג בטאב "סקירה", או סמנו תנועות כ"הוצאה קבועה".', "No essential or fixed expenses found. Check category types in Overview or mark transactions as fixed.");
+  const income = base.items.reduce((sum, x) => sum + Math.max(0, x.amount), 0) / base.count;
+  const net = base.items.reduce((sum, x) => sum + x.amount, 0) / base.count;
+  // 10% מההכנסה, ולא יותר ממה שבאמת נשאר; בלי עודף - צעד קטן של 3%
+  const monthly = Math.ceil((income <= 0 ? essential / 4 : net > 0 ? Math.min(net, income * 0.1) : income * 0.03) / 10) * 10;
+  return [
+    tr(`קרן חירום, לפי ${base.label}:`, `Emergency fund, based on ${base.label}:`),
+    tr(`הוצאות חובה וקבועות: כ-${whole.format(essential)} בחודש`, `Essential and fixed: about ${whole.format(essential)} a month`),
+    tr(`יעד ראשון (3 חודשים): ${whole.format(essential * 3)}`, `First target (3 months): ${whole.format(essential * 3)}`),
+    tr(`יעד מלא (6 חודשים): ${whole.format(essential * 6)}`, `Full target (6 months): ${whole.format(essential * 6)}`),
+    tr(`מומלץ לשים בצד: ${whole.format(monthly)} בחודש. כך תגיעו ליעד הראשון בתוך ${Math.ceil(Math.max(0, essential * 3 - settings.emergencyFund) / monthly)} חודשים, ולמלא בתוך ${Math.ceil(Math.max(0, essential * 6 - settings.emergencyFund) / monthly)}.`, `Set aside ${whole.format(monthly)} a month: first target in ${Math.ceil(Math.max(0, essential * 3 - settings.emergencyFund) / monthly)} months, full in ${Math.ceil(Math.max(0, essential * 6 - settings.emergencyFund) / monthly)}.`),
+    ...(income > 0 && net <= 0 ? [tr('כרגע לא נשאר עודף בסוף החודש, אז התחילו בקטן ובדקו קודם איפה אפשר לצמצם.', "No month-end surplus right now, so start small and first check where to cut.")] : []),
+    settings.emergencyFund ?
+      tr(`יש בצד ${whole.format(settings.emergencyFund)}: חסרים ${whole.format(Math.max(0, essential * 3 - settings.emergencyFund))} ל-3 חודשים ו-${whole.format(Math.max(0, essential * 6 - settings.emergencyFund))} ל-6.`, `Saved: ${whole.format(settings.emergencyFund)}. Short ${whole.format(Math.max(0, essential * 3 - settings.emergencyFund))} of 3 months and ${whole.format(Math.max(0, essential * 6 - settings.emergencyFund))} of 6.`) :
+      tr('החישוב לא כולל כסף שכבר חסכתם. אפשר להזין אותו בטאב "יעדים".', "Existing savings are not included. You can enter them under Goals.")
+  ].join('\n');
+}
+
+function anomaliesAnswer(m) {
+  const previous = [1, 2, 3].map(d => shiftMonth(m, -d)).filter(hasData);
+  if (!previous.length) return tr('חודש ראשון למעקב, ולכן אין עדיין למה להשוות.', "First tracked month, nothing to compare with yet.");
+  const jumps = keyOf => {
+    const sums = months => {
+      const map = new Map();
+      for (const x of allItems) {
+        if (x.amount >= 0 || x.isOneTime || !months.includes(x.date.slice(0, 7))) continue;
+        const [key, label] = keyOf(x);
+        if (!key) continue;
+        const entry = map.get(key) || { label, sum: 0 };
+        entry.sum -= x.amount;
+        map.set(key, entry);
+      }
+      return map;
+    };
+    const now = sums([m]), last = sums([shiftMonth(m, -1)]), all = sums(previous);
+    return [...now].map(([key, { label, sum }]) => {
+      const average = (all.get(key)?.sum || 0) / previous.length;
+      // קפיצה של 20% לפחות מול החודש הקודם או מול הממוצע, ולפחות 50 ש"ח
+      const refs = [[last.get(key)?.sum || 0, tr('בחודש הקודם', "last month")], [average, tr('בממוצע', "on average")]]
+        .filter(([ref]) => ref > 0 && sum >= ref * 1.2 && sum - ref >= 50)
+        .sort((a, b) => a[0] - b[0]);
+      return refs.length ? { label, sum, ref: refs[0][0], name: refs[0][1] } : null;
+    }).filter(Boolean).sort((a, b) => (b.sum - b.ref) - (a.sum - a.ref)).slice(0, 4);
+  };
+  const line = j => tr(`• ${j.label}: ${whole.format(j.sum)} לעומת ${whole.format(j.ref)} ${j.name} (+${Math.round((j.sum / j.ref - 1) * 100)}%)`, `• ${tx(j.label)}: ${whole.format(j.sum)} vs ${whole.format(j.ref)} ${j.name} (+${Math.round((j.sum / j.ref - 1) * 100)}%)`);
+  const categories = jumps(x => [x.category, x.category]);
+  const shops = jumps(x => [normalizeText(x.title), x.title]);
+  if (!categories.length && !shops.length) return tr(`ב${monthLabel(m)} אין קטגוריה או בית עסק שקפצו ב-20% ומעלה. יציב ורגוע.`, `No category or business jumped 20%+ in ${monthLabel(m)}. Steady.`);
+  return [
+    tr(`חריגות ב${monthLabel(m)}:`, `Anomalies in ${monthLabel(m)}:`),
+    ...(categories.length ? [tr('קטגוריות:', "Categories:"), ...categories.map(line)] : []),
+    ...(shops.length ? [tr('בתי עסק:', "Businesses:"), ...shops.map(line)] : []),
+    ...(m === currentMonth() ? [tr('החודש עוד לא הסתיים, ולכן ייתכנו חריגות נוספות.', "The month is not over, so more may appear.")] : [])
+  ].join('\n');
+}
+
+const CHALLENGES = {
+  'מזון ומשלוחים': 'השבוע משלוח אחד פחות, ובמקומו ארוחה מהבית.',
+  'קניות': 'השבוע כל קנייה לא דחופה מחכה 48 שעות.',
+  'פנאי': 'השבוע בילוי אחד בחלופה חינמית: פארק, ים או ערב בבית.',
+  'סופר': 'השבוע קנייה אחת גדולה עם רשימה, בלי השלמות.',
+  'רכב ודלק': 'השבוע נסיעה אחת משותפת, ברגל או בתחבורה ציבורית.'
+};
+
+function challengeAnswer(m) {
+  const base = baseline(m);
+  const flexible = base.items.filter(x => x.amount < 0 && !x.isFixed && !x.isOneTime &&
+    !NO_CUT.includes(x.category) && typeOf(x.category) !== 'income');
+  const wants = flexible.filter(x => typeOf(x.category) === 'want');
+  const sums = new Map();
+  for (const x of wants.length ? wants : flexible) sums.set(x.category, (sums.get(x.category) || 0) - x.amount / base.count);
+  // "אחר" אינה קטגוריה שאפשר לבנות עליה אתגר, אלא אם אין משהו אחר
+  if (sums.size > 1) sums.delete('אחר');
+  const top = [...sums].sort((a, b) => b[1] - a[1])[0];
+  if (!top) return tr('לא מצאתי הוצאות גמישות להציע לגביהן אתגר.', "No flexible expenses to build a challenge on.");
+  const [category, monthly] = top;
+  const weekly = monthly * 12 / 52;
+  return [
+    tr(`האתגר לשבוע הקרוב: ${category}`, `This week's challenge: ${tx(category)}`),
+    tx(CHALLENGES[category]) || tr(`השבוע מוותרים על הוצאה אחת ב"${category}".`, `This week, skip one expense in "${tx(category)}".`),
+    tr(`בדרך כלל יוצאים על זה כ-${whole.format(weekly)} בשבוע. נסו להישאר עד ${whole.format(weekly * 0.8)}.`, `You usually spend about ${whole.format(weekly)} a week. Try to stay under ${whole.format(weekly * 0.8)}.`),
+    tr(`אם תצליחו: ${whole.format(weekly * 0.2)} נשארים אצלכם, ואם זה יהפוך להרגל - ${whole.format(weekly * 0.2 * 52)} בשנה.`, `Succeed and ${whole.format(weekly * 0.2)} stays with you; as a habit, ${whole.format(weekly * 0.2 * 52)} a year.`)
+  ].join('\n');
+}
+
+function ratioAnswer(m) {
+  const base = baseline(m);
+  const income = base.items.reduce((sum, x) => sum + Math.max(0, x.amount), 0);
+  if (income <= 0) return tr('אין הכנסות בנתונים, ולכן אי אפשר לחשב יחסים. אם ההכנסות מופיעות כהוצאות, אפשר להפוך סימנים בטאב "תנועות".', "No income in the data, so ratios cannot be computed. If income shows as expenses, flip signs under Transactions.");
+  const saving = Math.round(base.items.reduce((sum, x) => sum + x.amount, 0) / income * 100);
+  const fixed = Math.round(sumExpense(base.items.filter(isEssential)) / income * 100);
+  return [
+    tr(`לפי ${base.label}:`, `Based on ${base.label}:`),
+    tr(`שיעור חיסכון: ${saving}% (מצב חזק: 20% ומעלה)`, `Savings rate: ${saving}% (strong: 20%+)`),
+    tr(`הוצאות חובה וקבועות: ${fixed}% מההכנסה (מצב חזק: מתחת ל-50%)`, `Essential and fixed: ${fixed}% of income (strong: under 50%)`),
+    saving >= 20 && fixed < 50 ? tr('מצב חזק. כדאי לוודא שהעודף באמת עובר לחיסכון.', "Strong. Make sure the surplus really goes to savings.") :
+      saving >= 20 ? tr('החיסכון חזק. הקבועות גבוהות, אז שווה לבדוק ביטוחים, תקשורת ומנויים.', "Savings are strong. Fixed costs are high: check insurance, telecom and subscriptions.") :
+      saving < 0 ? tr('ההוצאות גבוהות מההכנסות. הצעד הראשון: לאזן, ואפשר להתחיל מאתגר שבועי.', "Spending exceeds income. First step: balance it; a weekly challenge is a start.") :
+      fixed < 50 ? tr('הקבועות בסדר. יש מקום להגדיל חיסכון דרך ההוצאות הגמישות.', "Fixed costs are fine. Flexible spending has room to save.") :
+      tr('יש מה לשפר בשניהם. התחילו מסעיף קבוע אחד ששווה להוזיל.', "Both can improve. Start with one fixed item worth reducing.")
+  ].join('\n');
 }
 
 function answer(question, m) {
-  if (!allItems.length) return { text: 'עדיין אין נתונים. ייבאו קובץ בלשונית "ייבוא" ואז אוכל לעזור.' };
+  if (!allItems.length) return { text: tr('עדיין אין נתונים. ייבאו קובץ בלשונית "ייבוא" ואז אוכל לעזור.', "No data yet. Import a file and I can help.") };
   const q = normalizeText(question).replace(/[?!]+/g, '').trim();
-  if (/לרגיל|מהרגיל|ליום|יומי|מותר לי/.test(q)) return { text: compareAnswer(m) };
-  const search = q.match(/כמה(?: כסף)? (?:הוצאתי|יצא(?: לי)?|שילמתי|בזבזתי)(?: על | ב-| ל-| )(.+)/);
+  if (/80 ?[\/-] ?20|פארטו|pareto/.test(q)) return { text: paretoAnswer(m) };
+  if (/cfo|דוח מצב|נקודת איזון|תזרים|status report|break.?even|cash ?flow/.test(q)) return { text: cfoReport(m) };
+  if (/דליפ|לאטה|כפול|leaks|latte|duplicate/.test(q)) return { text: leakScan(m) };
+  if (/(אקצץ|אצמצם|אוריד|cut|reduce).*(%|אחוז|percent)/.test(q)) return whatIfAnswer(m, q);
+  const buy = q.replace(/(\d),(?=\d{3})/g, '$1').match(/(?:אקנה|לקנות|קנייה|אוציא|להוציא|ארכוש|\bbuy|purchase).*?(\d+(?:\.\d+)?)/);
+  if (buy && Number(buy[1]) > 0) return { text: purchaseAnswer(m, Number(buy[1]), /בחודש|כל חודש|חודשי|monthly|a month|per month/.test(q)) };
+  if (/מה אם|what if/.test(q)) return whatIfAnswer(m, q);
+  if (/חירום|emergency/.test(q)) return { text: emergencyAnswer(m) };
+  if (/חריג|קפצ|קפיצ|anomal|spike|jump/.test(q)) return { text: anomaliesAnswer(m) };
+  if (/אתגר|challenge/.test(q)) return { text: challengeAnswer(m) };
+  if (/שיעור|יחס (ה)?(הוצאות|קבוע|חיסכון)|rate|ratio/.test(q)) return { text: ratioAnswer(m) };
+  if (/לרגיל|מהרגיל|ליום|יומי|מותר לי|usual|than normal/.test(q)) return { text: compareAnswer(m) };
+  const search = q.match(/כמה(?: כסף)? (?:הוצאתי|יצא(?: לי)?|שילמתי|בזבזתי)(?: על | ב-| ל-| )(.+)/) ||
+    q.match(/how much (?:did i |have i )?(?:spend|spent|pay|paid)(?: on| at| in)? (.+)/);
   const term = search && search[1].replace(/(^| )(החודש|בחודש הזה|עד עכשיו|סהכ)(?= |$)/g, '').trim();
   if (term) {
-    if (/מנוי|קבוע/.test(term)) return { text: subscriptionsAnswer(m) };
+    if (/מנוי|קבוע|subscription|fixed/.test(term)) return { text: subscriptionsAnswer(m) };
     return { text: searchAnswer(m, term) };
   }
-  if (/מנוי|קבוע|חוזר/.test(q)) return { text: subscriptionsAnswer(m) };
-  if (/בורח|הכי גדול|הוצאה גדולה/.test(q)) return { text: leaksAnswer(m) };
-  const wantsSaving = /לחסוך|לקצץ|לצמצם/.test(q);
-  if (wantsSaving && (/\d/.test(q) || !TOPICS.some(t => t.re.test(q)))) return { text: savingPlan(m, parseTarget(q)) };
-  if (/יעד|50.?30.?20/.test(q)) return { text: goalAnswer(m) };
+  if (/מנוי|קבוע|חוזר|subscription|recurring|fixed/.test(q)) return { text: subscriptionsAnswer(m) };
+  if (/בורח|הכי גדול|הוצאה גדולה|leaking|biggest|largest/.test(q)) return { text: leaksAnswer(m) };
+  const wantsSaving = /לחסוך|לקצץ|לצמצם|save|cut back/.test(q);
+  const named = new Set(TOPICS.filter(t => t.re.test(q)).map(t => t.category));
+  for (const c of allCategories()) if (q.includes(normalizeText(c)) || q.includes(normalizeText(tx(c)))) named.add(c);
+  const problem = /גירעון|גרעון|מינוס|מה לעשות|deficit|overdraft|what should i do/.test(q);
+  if (problem || (wantsSaving && (/\d/.test(q) || !named.size))) {
+    const net = totals(m).income - totals(m).expense;
+    const target = /\d/.test(q) ? parseTarget(q) : problem && net < 0 ? Math.round(-net) : 0;
+    return { text: tracksAnswer(m, target, named.size ? named : null) };
+  }
+  if (wantsSaving) return { text: tracksAnswer(m, 0, named) };
+  if (/יעד|50.?30.?20|goal/.test(q)) return { text: goalAnswer(m) };
   return tipsAnswer(m, q);
 }
 
 // הטקסט ל-Claude: השאלה (בלי אימייל ומספרים מזהים) + הסיכום המסונן הקיים
 function claudePrompt(question, m) {
   const clean = question.replace(/\S+@\S+/g, '').replace(/\d[\d\-*\/.]{4,}\d/g, '').trim();
-  return `השאלה שלי: ${clean}\n\n${buildSummary(m)}`;
+  return tr(`השאלה שלי: ${clean}\n\n${buildSummary(m)}`, `My question: ${clean}\n\n${buildSummary(m)}`);
 }
 
 function addMessage(who, text) {
@@ -1725,12 +3535,12 @@ function ask(question) {
   const mine = addMessage('user', question);
   let reply;
   try { reply = answer(question, m); }
-  catch (e) { reply = { text: 'לא הצלחתי לחשב תשובה: ' + e.message }; }
+  catch (e) { reply = { text: tr('לא הצלחתי לחשב תשובה: ', "Could not compute an answer: ") + e.message }; }
   const box = addMessage('bot', reply.text);
-  const copy = chatButton('העתק שאלה + נתונים ל-Claude', async () => {
+  const copy = chatButton(tr('העתק שאלה + סיכום מסונן ל-Claude', "Copy question + filtered summary for Claude"), async () => {
     const text = claudePrompt(question, m);
-    if (await copyText(text)) { copy.textContent = 'הועתק ✓'; return; }
-    copy.textContent = 'ההעתקה נכשלה, העתיקו ידנית';
+    if (await copyText(text)) { copy.textContent = tr('הועתק ✓', "Copied ✓"); return; }
+    copy.textContent = tr('ההעתקה נכשלה, העתיקו ידנית', "Copy failed, copy manually");
     if (!box.querySelector('textarea')) {
       box.append(Object.assign(document.createElement('textarea'), { value: text, readOnly: true }));
     }
@@ -1761,10 +3571,13 @@ function fitAdvisor() {
   $('advisor').classList.toggle('keyboard', window.innerHeight - vv.height > 120);
 }
 
-$('chips').append(...QUICK_QUESTIONS.map(q => chatButton(q, () => ask(q))));
+function renderChips() {
+  $('chips').replaceChildren(...QUICK_QUESTIONS.map(q => chatButton(tx(q), () => ask(tx(q)))));
+}
+renderChips();
 $('advisorOpen').addEventListener('click', () => {
-  $('advisorMonth').textContent = 'לפי הנתונים של ' + monthLabel(chatMonth());
-  if (!$('chatLog').childElementCount) addMessage('bot', 'היי! בחרו שאלה מהירה או כתבו שאלה, למשל "כמה הוצאתי על סופר". הכל מחושב במכשיר בלבד.');
+  $('advisorMonth').textContent = tr('לפי הנתונים של ', "Based on data for ") + monthLabel(chatMonth());
+  if (!$('chatLog').childElementCount) addMessage('bot', tr('היי! בחרו שאלה מהירה או כתבו שאלה, למשל "כמה הוצאתי על סופר". הכל מחושב במכשיר בלבד.', "Hi! Pick a quick question or type one, e.g. \"how much did I spend on groceries\". Everything is computed on this device."));
   $('advisor').showModal();
   fitAdvisor();
 });
@@ -1779,12 +3592,53 @@ showAdvisorButton('overview');
 
 /* ---------- אתחול ---------- */
 
+$('langToggle').addEventListener('click', async () => {
+  lang = lang === 'he' ? 'en' : 'he';
+  try { localStorage.setItem(LANG_KEY, lang); } catch {}
+  applyLanguage();
+  renderChips();
+  $('chatLog').replaceChildren();
+  setStatus('');
+  if (db) await render();
+});
+
+$('importAccount').addEventListener('change', () => { pendingAccount = null; $('newAccountName').hidden = $('importAccount').value !== ''; });
+$('cashOpen').addEventListener('click', openCash);
+$('cashClose').addEventListener('click', () => $('cash').close());
+$('safeCard').addEventListener('click', () => openSheetView('safe'));
+$('selectToggle').addEventListener('click', () => { selecting = !selecting; selected.clear(); renderList(); renderBulk(); });
+$('bulkAll').addEventListener('click', () => { filteredItems().forEach(x => selected.add(x.id)); renderList(); renderBulk(); });
+$('bulkCategory').addEventListener('change', () => fillSubs($('bulkSub'), $('bulkCategory').value));
+$('bulkApply').addEventListener('click', () => accountAction(async () => {
+  const category = $('bulkCategory').value, subcategory = $('bulkSub').value;
+  await recategorize(allItems.filter(x => selected.has(x.id)).map(x => normalizeTransaction({ ...x, category, subcategory })));
+  selected.clear();
+  selecting = false;
+}));
+$('manageCategories').addEventListener('click', () => openSheetView('categories'));
+$('sharedCard').addEventListener('click', () => openSheetView('shared'));
+for (const [id, scope] of [['bulkShared', 'shared'], ['bulkPersonal', 'personal']]) {
+  $(id).addEventListener('click', () => accountAction(async () => {
+    const updates = allItems.filter(x => selected.has(x.id)).map(x => normalizeTransaction({ ...x, scope }));
+    await run('transactions', 'readwrite', t => { updates.forEach(x => t.objectStore('transactions').put(x)); });
+    selected.clear();
+    selecting = false;
+  }));
+}
+$('syncStrip').addEventListener('click', () => document.querySelector('nav [data-tab=import]').click());
+$('recentAll').addEventListener('click', () => document.querySelector('nav [data-tab=transactions]').click());
+applyLanguage();
+
 (async () => {
   try {
+    showState('loading');
     db = await openDB();
     if (!await run('settings', 'readonly', t => t.objectStore('settings').get('main'))) {
       await saveSettings(DEFAULT_SETTINGS);
     }
+    // מי שכיבה את מסך הכניסה בגרסה הקודמת נשאר כבוי
+    const stored = await run('settings', 'readonly', t => t.objectStore('settings').get('main'));
+    if (stored.splash === undefined && !splashEnabled()) await saveSettings({ ...stored, splash: false });
     // מוסיף קטגוריות חדשות להגדרות שנשמרו בגרסה קודמת
     const settings = await getSettings();
     const missing = DEFAULT_SETTINGS.categories.filter(c => !settings.categories.includes(c));
@@ -1793,7 +3647,9 @@ showAdvisorButton('overview');
     // מבקשים מהדפדפן לא למחוק את הנתונים אוטומטית
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   } catch (e) {
-    setStatus('לא ניתן לפתוח את מסד הנתונים: ' + e.message);
+    console.error(e);
+    showState('error', tr(tr('לא ניתן לפתוח את מסד הנתונים: ', "Cannot open the database: "), 'Cannot open the database: ') + e.message);
+    $('splashLine').textContent = tr('לא ניתן לקרוא את הנתונים כרגע.', "Cannot read the data right now.");
   }
 })();
 </script>

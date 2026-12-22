@@ -37,7 +37,7 @@ h1{font-size:34px;font-weight:700;margin:8px 0 16px}
 .muted{color:var(--muted);font-size:15px}
 .big{font-size:30px;font-weight:700}
 label{display:block;margin-bottom:8px;font-weight:600}
-input[type=number]{
+input[type=number],input[type=time]{
   width:100%;min-height:48px;font:inherit;padding:10px 12px;margin-bottom:12px;
   border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);
 }
@@ -98,12 +98,23 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .items li:last-child{border-bottom:0}
 .items small{display:block;color:var(--muted)}
 textarea{width:100%;height:180px;margin-top:10px;padding:10px;font:13px/1.5 inherit;font-family:inherit;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+.budget{margin-bottom:12px}
+.budget .progress{margin:6px 0 0}
+.budget div.head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:15px}
+.budget .progress div.over{background:#ff453a}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent)}
+.types button{background:var(--bg);color:var(--accent);border:0;border-radius:10px;min-height:44px;padding:6px 12px;font-size:14px;flex:none}
+.types li{align-items:center}
 </style>
 </head>
 <body>
 <main>
   <section class="tab active" id="tab-overview">
     <h1>סקירה</h1>
+    <div class="card" id="reminderBanner" role="status" hidden>
+      <p id="reminderText"></p>
+      <button class="btn" id="reminderImport">לייבוא עכשיו</button>
+    </div>
     <div class="card" id="emptyState" hidden>
       <h2>עדיין אין נתונים</h2>
       <p class="muted">ייבאו קובץ מהבנק או מחברת האשראי כדי לראות את התמונה החודשית.</p>
@@ -124,6 +135,17 @@ textarea{width:100%;height:180px;margin-top:10px;padding:10px;font:13px/1.5 inhe
         <div class="card"><span class="muted">הכנסות</span><b class="green" id="income"></b></div>
         <div class="card"><span class="muted">הוצאות</span><b class="red" id="expense"></b></div>
         <div class="card"><span class="muted">תזרים נטו</span><b id="net"></b></div>
+      </div>
+      <div class="card">
+        <h2>סיכום חודשי 50/30/20</h2>
+        <p class="muted" id="budgetIncome"></p>
+        <div id="budgetBars"></div>
+        <p id="insight"></p>
+        <details>
+          <summary>שינוי סיווג הקטגוריות</summary>
+          <p class="muted">הקישו על הסיווג כדי להחליף.</p>
+          <ul class="items types" id="typeList"></ul>
+        </details>
       </div>
       <div class="card"><h2>6 חודשים אחרונים</h2><div class="chart"><canvas id="barChart"></canvas></div></div>
       <div class="card">
@@ -196,6 +218,22 @@ textarea{width:100%;height:180px;margin-top:10px;padding:10px;font:13px/1.5 inhe
       <button class="btn" id="saveGoal">שמירת יעד</button>
       <div class="progress" id="goalProgress" role="progressbar" aria-label="התקדמות ליעד" aria-valuemin="0" aria-valuemax="100"><div id="goalBar"></div></div>
       <p class="muted" id="goalText"></p>
+    </div>
+    <div class="card">
+      <h2>תזכורת לייבוא</h2>
+      <label for="remFreq">תדירות</label>
+      <select id="remFreq"><option value="off">כבוי</option><option value="daily">כל יום</option><option value="weekly">כל שבוע</option></select>
+      <div id="remDayBox">
+        <label for="remDay">יום בשבוע</label>
+        <select id="remDay"><option value="0">ראשון</option><option value="1">שני</option><option value="2">שלישי</option><option value="3">רביעי</option><option value="4">חמישי</option><option value="5">שישי</option><option value="6">שבת</option></select>
+      </div>
+      <div id="remTimeBox">
+        <label for="remTime">שעה</label>
+        <input type="time" id="remTime">
+      </div>
+      <p class="muted" id="lastImportText"></p>
+      <button class="btn" id="icsBtn">הוסף תזכורת חוזרת ללוח השנה באייפון</button>
+      <p class="muted">אם לא נפתח כלום מהאייקון שבמסך הבית, פתחו את האתר ב-Safari. לפני הוספה מחדש מחקו את האירוע הקודם.</p>
     </div>
     <div class="card">
       <h2>חיובים חוזרים ומנויים</h2>
@@ -329,13 +367,33 @@ function normalizeTransaction(raw) {
   return item;
 }
 
+const CATEGORY_TYPES = { need: 'חובה', want: 'פנאי ורצונות', income: 'הכנסה' };
+const DEFAULT_TYPES = {
+  'סופר': 'need', 'רכב ודלק': 'need', 'חשבונות ודיור': 'need', 'בריאות': 'need', 'תקשורת': 'need',
+  'משכורת/הכנסה': 'income'
+};
+const DEFAULT_REMINDER = { freq: 'off', day: 0, time: '20:00' };
+
+function normalizeReminder(raw) {
+  const r = isPlainObject(raw) ? raw : {};
+  return {
+    freq: ['off', 'daily', 'weekly'].includes(r.freq) ? r.freq : DEFAULT_REMINDER.freq,
+    day: Number.isInteger(r.day) && r.day >= 0 && r.day <= 6 ? r.day : DEFAULT_REMINDER.day,
+    time: /^([01]\d|2[0-3]):[0-5]\d$/.test(r.time) ? r.time : DEFAULT_REMINDER.time
+  };
+}
+
 function normalizeSettings(raw) {
   const s = isPlainObject(raw) ? raw : {};
   const goal = s.monthlySavingsGoal;
   const categories = Array.isArray(s.categories) ? s.categories.filter(c => typeof c === 'string' && c.trim()) : [];
   return {
     monthlySavingsGoal: Number.isFinite(goal) && goal >= 0 ? goal : 0,
-    categories: categories.length ? [...new Set(categories)] :[...DEFAULT_SETTINGS.categories]
+    categories: categories.length ? [...new Set(categories)] :[...DEFAULT_SETTINGS.categories],
+    categoryTypes: Object.fromEntries(Object.entries(isPlainObject(s.categoryTypes) ? s.categoryTypes : {})
+      .filter(([, type]) => Object.hasOwn(CATEGORY_TYPES, type))),
+    reminder: normalizeReminder(s.reminder),
+    lastImport: Number.isFinite(s.lastImport) && s.lastImport > 0 ? s.lastImport : 0
   };
 }
 
@@ -405,6 +463,7 @@ function renderOverview() {
   $('expense').textContent = whole.format(t.expense);
   $('net').textContent = whole.format(net);
   $('net').className = net < 0 ? 'red' : 'green';
+  renderBudget();
 
   const slices = [...t.byCategory].sort((a, b) => b[1] - a[1]);
   const color = category => {
@@ -534,6 +593,7 @@ async function render() {
   renderOverview();
   renderList();
   renderGoals();
+  renderReminder();
 }
 
 $('prevMonth').addEventListener('click', () => { month = shiftMonth(month, -1); renderOverview(); });
@@ -901,6 +961,8 @@ $('runImport').addEventListener('click', async () => {
   try {
     const { items, skipped } = parseRows(sheet().rows, map);
     const { added, duplicates } = await addNewTransactions(items);
+    // כשל בשמירת התאריך לא הופך ייבוא שהצליח לכישלון
+    await getSettings().then(s => saveSettings({ ...s, lastImport: Date.now() })).catch(() => {});
     await render();
     $('importSteps').hidden = true;
     showResult(`יובאו ${added} תנועות חדשות, דולגו ${duplicates} כפילויות` +
@@ -1078,6 +1140,178 @@ $('clearData').addEventListener('click', async () => {
     await render();
     setStatus('כל התנועות נמחקו');
   } catch (e) { setStatus('המחיקה נכשלה: ' + e.message); }
+});
+
+/* ---------- 50/30/20 ---------- */
+
+const typeOf = category => Object.hasOwn(settings.categoryTypes, category) ? settings.categoryTypes[category] :
+  Object.hasOwn(DEFAULT_TYPES, category) ? DEFAULT_TYPES[category] : 'want';
+
+function budgetTotals(m) {
+  const sum = { need: 0, want: 0, income: 0 };
+  for (const x of allItems) {
+    if (!x.date.startsWith(m)) continue;
+    const type = typeOf(x.category);
+    // זיכוי בקטגוריית הוצאה מקטין אותה; הוצאה בקטגוריית הכנסה נספרת כרצונות
+    if (type === 'income') {
+      if (x.amount > 0) sum.income += x.amount;
+      else sum.want -= x.amount;
+    } else sum[type] -= x.amount;
+  }
+  return sum;
+}
+
+function renderBudget() {
+  const { need, want, income } = budgetTotals(month);
+  const saving = income - need - want;
+  const pct = value => income > 0 ? Math.round(value / income * 100) : 0;
+  const rows = [
+    { name: 'חובה', label: 'הוצאות החובה', value: need, target: 50 },
+    { name: 'פנאי ובילויים', label: 'הוצאות הפנאי', value: want, target: 30 },
+    { name: 'חיסכון', label: 'החיסכון', value: saving, target: 20, isSaving: true }
+  ].map(r => {
+    // gap חיובי = חריגה מהיעד (בחיסכון: חוסר)
+    const diff = r.value - income * r.target / 100;
+    return { ...r, gap: r.isSaving ? -diff : diff };
+  });
+
+  $('budgetIncome').textContent = income > 0 ? `מתוך הכנסה של ${whole.format(income)}` : 'אין הכנסות בחודש הזה, ולכן אין יעדים לחישוב.';
+  $('budgetBars').replaceChildren(...rows.map(r => {
+    const box = Object.assign(document.createElement('div'), { className: 'budget' });
+    const head = Object.assign(document.createElement('div'), { className: 'head' });
+    head.append(
+      Object.assign(document.createElement('strong'), { textContent: `${r.name} (יעד ${r.target}%)` }),
+      Object.assign(document.createElement('span'), { textContent: whole.format(r.value) + (income > 0 ? ` · ${pct(r.value)}%` : '') })
+    );
+    const track = Object.assign(document.createElement('div'), { className: 'progress' });
+    const bar = document.createElement('div');
+    bar.style.width = Math.min(100, Math.max(0, pct(r.value))) + '%';
+    bar.className = income > 0 && r.gap > 0 ? 'over' : '';
+    track.append(bar);
+    box.append(head, track);
+    return box;
+  }));
+  $('insight').textContent = insightText(rows, income, pct);
+
+  $('typeList').replaceChildren(...allCategories().map(category => {
+    const li = document.createElement('li');
+    const type = typeOf(category);
+    const button = Object.assign(document.createElement('button'), { textContent: CATEGORY_TYPES[type] });
+    button.setAttribute('aria-label', `${category}: ${CATEGORY_TYPES[type]}. החלפת סיווג`);
+    button.onclick = () => cycleType(category);
+    li.append(Object.assign(document.createElement('span'), { textContent: category }), button);
+    return li;
+  }));
+}
+
+function insightText(rows, income, pct) {
+  if (income <= 0) return '';
+  const [need, want, saving] = rows;
+  const worst = rows.filter(r => r.gap >= 1).sort((a, b) => b.gap - a.gap)[0];
+  if (!worst) return `כל הכבוד: החודש אתם בתוך שלושת היעדים, עם ${pct(saving.value)}% חיסכון.`;
+  const first = worst.isSaving ?
+    (saving.value < 0 ? `החודש ההוצאות גבוהות מההכנסה ב-${whole.format(-saving.value)}.` :
+      `החודש החיסכון הוא ${pct(saving.value)}% מההכנסה (${whole.format(saving.gap)} מתחת ליעד ה-20%).`) :
+    `החודש ${worst.label} הן ${pct(worst.value)}% מההכנסה (מעל יעד ה-${worst.target}% ב-${whole.format(worst.gap)}).`;
+  const good = [saving, need, want].find(r => r.gap <= 0);
+  return good ? `${first} נקודה טובה: ${good.label} ביעד (${pct(good.value)}%).` : first;
+}
+
+async function cycleType(category) {
+  const order = Object.keys(CATEGORY_TYPES);
+  const next = order[(order.indexOf(typeOf(category)) + 1) % order.length];
+  try {
+    const current = await getSettings();
+    await saveSettings({ ...current, categoryTypes: { ...current.categoryTypes, [category]: next } });
+    settings = await getSettings();
+    renderBudget();
+  } catch (e) { setStatus('השמירה נכשלה: ' + e.message); }
+}
+
+/* ---------- תזכורות ---------- */
+
+const REMINDER_TITLE = 'לבדוק הוצאות ולהעלות אקסל - הכסף שלי';
+
+function renderReminder() {
+  const { freq, day, time } = settings.reminder;
+  const last = settings.lastImport;
+  $('remFreq').value = freq;
+  $('remDay').value = day;
+  $('remTime').value = time;
+  $('remDayBox').hidden = freq !== 'weekly';
+  $('remTimeBox').hidden = freq === 'off';
+  $('icsBtn').disabled = freq === 'off';
+  $('lastImportText').textContent = last ?
+    'ייבוא אחרון: ' + new Date(last).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' }) : 'עדיין לא נרשם ייבוא.';
+
+  const period = (freq === 'weekly' ? 7 : 1) * 864e5;
+  $('reminderBanner').hidden = freq === 'off' || (last > 0 && Date.now() - last < period);
+  $('reminderText').textContent = !last ? 'תזכורת: עדיין לא נרשם ייבוא. זה זמן טוב להעלות קובץ.' :
+    `תזכורת: ${freq === 'weekly' ? 'עבר יותר משבוע' : 'עבר יותר מיום'} מאז הייבוא האחרון. זה זמן טוב לבדוק הוצאות.`;
+}
+
+async function saveReminder() {
+  try {
+    const current = await getSettings();
+    await saveSettings({ ...current, reminder: { freq: $('remFreq').value, day: Number($('remDay').value), time: $('remTime').value } });
+    settings = await getSettings();
+    renderReminder();
+    setStatus('התזכורת נשמרה. כדי לעדכן את לוח השנה, הוסיפו את האירוע מחדש.');
+  } catch (e) { setStatus('השמירה נכשלה: ' + e.message); }
+}
+
+function buildIcs({ freq, day, time }, url, now = new Date()) {
+  const pad = n => String(n).padStart(2, '0');
+  const local = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+  const start = new Date(now);
+  const [h, m] = time.split(':').map(Number);
+  start.setHours(h, m, 0, 0);
+  if (freq === 'weekly') start.setDate(start.getDate() + (day - start.getDay() + 7) % 7);
+  if (start <= now) start.setDate(start.getDate() + (freq === 'weekly' ? 7 : 1));
+
+  const esc = text => text.replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n');
+  // תקן iCalendar: שורה עד 75 בתים (בעברית כל אות היא 2)
+  const fold = line => {
+    let out = '', size = 0;
+    for (const ch of line) {
+      const bytes = new TextEncoder().encode(ch).length;
+      if (size + bytes > 75) { out += '\r\n '; size = 1; }
+      out += ch;
+      size += bytes;
+    }
+    return out;
+  };
+  const rule = freq === 'weekly' ? 'FREQ=WEEKLY;BYDAY=' + ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'][day] : 'FREQ=DAILY';
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//my-money//reminder//HE', 'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    'UID:' + newId() + '@my-money',
+    'DTSTAMP:' + now.toISOString().replace(/[-:]|\.\d{3}/g, ''),
+    'DTSTART:' + local(start),        // זמן מקומי, בלי אזור זמן: נשאר באותה שעה גם בשעון קיץ
+    'DURATION:PT15M',
+    'RRULE:' + rule,
+    'SUMMARY:' + esc(REMINDER_TITLE),
+    ...(url ? ['DESCRIPTION:' + esc('פתיחת האפליקציה: ' + url), 'URL:' + url] : []),
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(REMINDER_TITLE), 'TRIGGER:PT0M', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR', ''
+  ].map(fold).join('\r\n');
+}
+
+['remFreq', 'remDay', 'remTime'].forEach(id => $(id).addEventListener('change', saveReminder));
+$('reminderImport').addEventListener('click', () => document.querySelector('nav [data-tab=import]').click());
+// אפליקציה שנשארה פתוחה ברקע: בודקים שוב כשחוזרים אליה
+document.addEventListener('visibilitychange', () => { if (!document.hidden && settings) renderReminder(); });
+
+$('icsBtn').addEventListener('click', () => {
+  const url = location.protocol.startsWith('http') ? location.origin + location.pathname : '';
+  const blob = new Blob([buildIcs(settings.reminder, url)], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'my-money-reminder.ics';
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 });
 
 /* ---------- אתחול ---------- */

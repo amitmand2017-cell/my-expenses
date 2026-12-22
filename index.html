@@ -374,6 +374,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
     <div class="card" id="bulkBar" hidden>
       <p id="bulkCount"></p><select id="bulkCategory"></select><select id="bulkSub"></select>
       <div class="actions"><button type="button" id="bulkShared"></button><button type="button" id="bulkPersonal"></button></div>
+      <div class="actions"><button type="button" id="bulkFlip"></button></div>
       <div class="actions"><button type="button" id="bulkAll"></button><button type="button" id="bulkApply"></button></div>
     </div>
     <ul class="card items accounts" id="suspects" hidden></ul>
@@ -521,6 +522,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
   <label class="check"><input type="checkbox" id="editFixed">הוצאה קבועה</label>
   <label class="check"><input type="checkbox" id="editOneTime">הוצאה חד-פעמית (ביטוח שנתי, טסט, אירוע, חופשה)</label>
   <button class="btn" id="editSave">שמירה</button>
+  <button type="button" class="btn secondary" id="editFlip"></button>
   <button class="btn danger" id="editDelete">מחיקת התנועה</button>
   <button class="btn secondary" id="editClose">ביטול</button>
 </dialog>
@@ -1460,6 +1462,7 @@ function renderList() {
 function openEditor(item) {
   editing = item;
   $('editInfo').className = item.amount > 0 ? 'green' : 'red';
+  $('editFlip').textContent = item.amount > 0 ? tr('זו הוצאה: הפוך לאדום', 'This is an expense: flip') : tr('זו הכנסה: הפוך לירוק', 'This is income: flip');
   $('editTitle').textContent = item.title || tr('ללא תיאור', 'No description');
   $('editInfo').textContent = `${dayLabel(item.date)} · ${item.amount > 0 ? tr('הכנסה', 'Income') : tr('הוצאה', 'Expense')} ${money.format(Math.abs(item.amount))}`;
   $('editCategory').replaceChildren(...allCategories().map(c => new Option(categoryLabel(c), c)));
@@ -1946,9 +1949,9 @@ $('runImport').addEventListener('click', async () => {
 
 /* ---------- היפוך סימנים לתנועות קיימות ---------- */
 
-async function flipSigns(accountType) {
+async function flipSigns(accountType, onlyIds) {
   const all = await getTransactions();
-  const picked = all.filter(x => !accountType || x.accountType === accountType);
+  const picked = all.filter(x => onlyIds ? onlyIds.has(x.id) : !accountType || x.accountType === accountType);
   const ids = new Set(picked.map(x => x.id));
   const used = new Set(all.filter(x => !ids.has(x.id) && x.importHash).map(x => x.importHash));
   const flipped = picked.map(x => {
@@ -1974,6 +1977,11 @@ async function flipSigns(accountType) {
     picked.forEach(x => store.delete(x.id));
     flipped.forEach(x => store.add(x));
   });
+  // היפוך של שורות בודדות: ייבוא חוזר של אותו קובץ לא יחזיר אותן בסימן הישן
+  if (onlyIds) {
+    const old = picked.map(x => x.importHash).filter(Boolean);
+    await updateSettings(s => ({ ...s, ignoredHashes: [...new Set([...s.ignoredHashes, ...old])] }));
+  }
   return flipped.length;
 }
 
@@ -2635,6 +2643,8 @@ function renderBulk() {
   $('bulkAll').textContent = tr('בחר את כל המסוננות', 'Select all filtered');
   $('bulkApply').textContent = tr('שינוי סיווג', 'Recategorize');
   $('bulkApply').disabled = !selected.size;
+  $('bulkFlip').textContent = tr('הפוך הכנסה ↔ הוצאה', 'Flip income ↔ expense');
+  $('bulkFlip').disabled = !selected.size;
   for (const [id, label] of [['bulkShared', tr('סימון כמשותף', 'Mark shared')], ['bulkPersonal', tr('סימון כאישי', 'Mark personal')]]) {
     $(id).textContent = label;
     $(id).hidden = !settings.household.enabled;
@@ -3622,6 +3632,15 @@ $('importAccount').addEventListener('change', () => { pendingAccount = null; $('
 $('cashOpen').addEventListener('click', openCash);
 $('cashClose').addEventListener('click', () => $('cash').close());
 $('safeCard').addEventListener('click', () => openSheetView('safe'));
+$('editFlip').addEventListener('click', () => editAction(() => flipSigns('', new Set([editing.id]))));
+$('bulkFlip').addEventListener('click', () => {
+  if (!confirm(tr(`להפוך את הכיוון של ${selected.size} תנועות?`, `Flip the direction of ${selected.size} transactions?`))) return;
+  accountAction(async () => {
+    await flipSigns('', new Set(selected));
+    selected.clear();
+    selecting = false;
+  });
+});
 $('selectToggle').addEventListener('click', () => { selecting = !selecting; selected.clear(); renderList(); renderBulk(); });
 $('bulkAll').addEventListener('click', () => { filteredItems().forEach(x => selected.add(x.id)); renderList(); renderBulk(); });
 $('bulkCategory').addEventListener('change', () => fillSubs($('bulkSub'), $('bulkCategory').value));

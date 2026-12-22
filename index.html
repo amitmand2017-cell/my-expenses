@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- connect-src 'none': הדפדפן חוסם כל שליחת נתונים מהקוד -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net https://cdn.sheetjs.com; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <title>הכסף שלי</title>
 <meta name="apple-mobile-web-app-title" content="הכסף שלי">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -240,8 +241,8 @@ textarea{width:100%;height:180px;margin-top:10px;padding:10px;font:13px/1.5 inhe
   <button data-tab="goals"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>יעדים</button>
 </nav>
 
-<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha384-15+MaZPOQzB6LgzespevqKOM2SRE6r5627BhWsFOtm0OQQS0adbw35Gsmt3mxPVE" crossorigin="anonymous"></script>
+<script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <script>
 'use strict';
 
@@ -294,10 +295,22 @@ function newId() {
   return crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
 }
 
+const isPlainObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+// מפתחות שעלולים לשמש ל-prototype pollution: מושמטים כבר בזמן קריאת ה-JSON
+const safeReviver = (key, value) =>
+  key === '__proto__' || key === 'constructor' || key === 'prototype' ? undefined : value;
+
 // בדיקה וניקוי של עסקה לפני שמירה
 function normalizeTransaction(raw) {
   const fail = field => { throw new Error('תנועה לא תקינה: ' + field); };
-  if (!raw || typeof raw !== 'object') fail('רשומה');
+  if (!isPlainObject(raw)) fail('רשומה');
+  // שדות טקסט חייבים להיות טקסט (או חסרים)
+  for (const key of ['id', 'title', 'category', 'importHash']) {
+    if (raw[key] != null && typeof raw[key] !== 'string') fail(key);
+  }
+  if (typeof raw.date !== 'string') fail('תאריך');
+  if (typeof raw.accountType !== 'string') fail('סוג חשבון');
+  if (raw.isFixed != null && typeof raw.isFixed !== 'boolean') fail('קבועה');
   const date = String(raw.date);
   const parsed = new Date(date + 'T00:00:00Z');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(parsed) || parsed.toISOString().slice(0, 10) !== date) fail('תאריך');
@@ -317,12 +330,12 @@ function normalizeTransaction(raw) {
 }
 
 function normalizeSettings(raw) {
-  const s = raw || {};
+  const s = isPlainObject(raw) ? raw : {};
   const goal = s.monthlySavingsGoal;
   const categories = Array.isArray(s.categories) ? s.categories.filter(c => typeof c === 'string' && c.trim()) : [];
   return {
     monthlySavingsGoal: Number.isFinite(goal) && goal >= 0 ? goal : 0,
-    categories: categories.length ? categories : [...DEFAULT_SETTINGS.categories]
+    categories: categories.length ? [...new Set(categories)] :[...DEFAULT_SETTINGS.categories]
   };
 }
 
@@ -593,8 +606,8 @@ $('importFile').addEventListener('change', async e => {
   e.target.value = '';
   if (!file) return;
   try {
-    const data = JSON.parse(await file.text());
-    if (!data || data.app !== DB_NAME || !Array.isArray(data.transactions)) throw new Error('זה לא קובץ גיבוי של האפליקציה');
+    const data = JSON.parse(await file.text(), safeReviver);
+    if (!isPlainObject(data) ||data.app !== DB_NAME || !Array.isArray(data.transactions)) throw new Error('זה לא קובץ גיבוי של האפליקציה');
     // בודקים את כל הקובץ לפני שנוגעים בנתונים הקיימים
     const items = data.transactions.map(normalizeTransaction);
     const settings = normalizeSettings(data.settings);

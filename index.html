@@ -69,6 +69,9 @@ tr.header td{background:var(--accent);color:#fff}
 .hero.negative{background:linear-gradient(135deg,#d70015,#ff453a)}
 .hero .big{font-size:40px}
 .hero small{display:block;font-size:13px;opacity:.85}
+.trend{display:inline-block;margin:6px 0 10px;padding:4px 14px;border-radius:14px;background:#fff;color:#3a3a3c;font-size:15px;font-weight:600}
+.trend.less{color:#1d7a35}.trend.more{color:#b35900}
+.tag{display:inline-block;margin-inline-start:6px;padding:0 8px;border-radius:8px;background:var(--bg);color:var(--accent);font-size:12px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
 .stats .card{margin:0;padding:12px 6px;text-align:center}
 .stats b{display:block;font-size:16px;white-space:nowrap}
@@ -105,6 +108,25 @@ textarea{width:100%;height:180px;margin-top:10px;padding:10px;font:13px/1.5 inhe
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent)}
 .types button{background:var(--bg);color:var(--accent);border:0;border-radius:10px;min-height:44px;padding:6px 12px;font-size:14px;flex:none}
 .types li{align-items:center}
+body.has-fab{padding-bottom:calc(env(safe-area-inset-bottom) + 144px)}
+#advisorOpen{position:fixed;left:16px;bottom:calc(env(safe-area-inset-bottom) + 70px);min-height:48px;padding:0 18px;border:0;border-radius:24px;background:var(--accent);color:#fff;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#advisor{position:fixed;top:0;bottom:auto;margin:0 auto;height:100%;height:100dvh;max-height:none;padding:0;border-radius:0;background:var(--bg);overflow:hidden}
+#advisor[open]{display:flex;flex-direction:column}
+.chat-head{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;background:var(--card);border-bottom:.5px solid var(--line)}
+.chat-head button{min-width:44px;min-height:44px;border:0;background:none;color:var(--accent);font-weight:600}
+#chatLog{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:10px;padding:12px}
+.msg{max-width:88%;padding:10px 14px;border-radius:18px;font-size:16px;overflow-wrap:anywhere;flex:none}
+.msg p{white-space:pre-wrap}
+.msg.user{align-self:flex-start;background:var(--accent);color:#fff;border-bottom-right-radius:5px}
+.msg.bot{align-self:flex-end;background:var(--card);border-bottom-left-radius:5px}
+.msg button{min-height:36px;margin-top:8px;margin-left:6px;padding:4px 12px;border:0;border-radius:10px;background:var(--bg);color:var(--accent);font-size:13px}
+.msg textarea{height:120px}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;flex:none}
+#chips button{flex:none;min-height:40px;padding:4px 14px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--accent);font-size:15px}
+.chat-bar{display:flex;gap:8px;padding:8px 12px calc(env(safe-area-inset-bottom) + 8px);background:var(--card);border-top:.5px solid var(--line)}
+#advisor.keyboard .chat-bar{padding-bottom:8px}
+#chatInput{flex:1;min-width:0;min-height:44px;font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--text)}
+#chatSend{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--accent);color:#fff;font-weight:600}
 </style>
 </head>
 <body>
@@ -127,8 +149,10 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
         <button id="nextMonth" aria-label="חודש הבא">‹</button>
       </div>
       <div class="card hero" id="hero">
-        <div>נשאר להוציא החודש</div>
-        <div class="big" id="remaining"></div>
+        <div>תמונת מצב החודש</div>
+        <div class="big" id="netFlow"></div>
+        <small>תזרים נטו: הכנסות פחות הוצאות</small>
+        <div class="trend" id="trend"></div>
         <small id="breakdown"></small>
       </div>
       <div class="stats">
@@ -267,9 +291,25 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
   <p class="muted" id="editInfo"></p>
   <label for="editCategory">קטגוריה</label><select id="editCategory"></select>
   <label class="check"><input type="checkbox" id="editFixed">הוצאה קבועה</label>
+  <label class="check"><input type="checkbox" id="editOneTime">הוצאה חד-פעמית (ביטוח שנתי, טסט, אירוע, חופשה)</label>
   <button class="btn" id="editSave">שמירה</button>
   <button class="btn danger" id="editDelete">מחיקת התנועה</button>
   <button class="btn secondary" id="editClose">ביטול</button>
+</dialog>
+
+<button type="button" id="advisorOpen" aria-haspopup="dialog">💬 יועץ אישי</button>
+
+<dialog id="advisor" aria-labelledby="advisorTitle">
+  <div class="chat-head">
+    <div><strong id="advisorTitle">יועץ אישי</strong><div class="muted" id="advisorMonth"></div></div>
+    <button type="button" id="advisorClose">סגירה</button>
+  </div>
+  <div id="chatLog" role="log" aria-live="polite"></div>
+  <div id="chips"></div>
+  <div class="chat-bar">
+    <input type="text" id="chatInput" placeholder="שאלו על הכסף שלכם" aria-label="שאלה ליועץ" enterkeyhint="send" autocomplete="off" maxlength="200">
+    <button type="button" id="chatSend">שלח</button>
+  </div>
 </dialog>
 
 <nav>
@@ -349,6 +389,7 @@ function normalizeTransaction(raw) {
   if (typeof raw.date !== 'string') fail('תאריך');
   if (typeof raw.accountType !== 'string') fail('סוג חשבון');
   if (raw.isFixed != null && typeof raw.isFixed !== 'boolean') fail('קבועה');
+  if (raw.isOneTime != null && typeof raw.isOneTime !== 'boolean') fail('חד-פעמית');
   const date = String(raw.date);
   const parsed = new Date(date + 'T00:00:00Z');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(parsed) || parsed.toISOString().slice(0, 10) !== date) fail('תאריך');
@@ -361,7 +402,8 @@ function normalizeTransaction(raw) {
     amount: raw.amount,               // חיובי = הכנסה, שלילי = הוצאה
     category: String(raw.category || 'אחר'),
     accountType: raw.accountType,     // 'bank' | 'credit'
-    isFixed: raw.isFixed === true
+    isFixed: raw.isFixed === true,
+    isOneTime: raw.isOneTime === true
   };
   if (raw.importHash) item.importHash = String(raw.importHash);
   return item;
@@ -432,18 +474,30 @@ const monthLabel = (m, style = 'long') =>
 const dayLabel = date => date.split('-').reverse().join('/');
 
 function totals(m) {
-  const today = new Date().toLocaleDateString('en-CA');
-  const t = { income: 0, expense: 0, fixed: 0, variable: 0, byCategory: new Map() };
+  // כל הוצאה נספרת פעם אחת: חד-פעמית, קבועה או שוטפת
+  const t = { income: 0, expense: 0, fixed: 0, oneTime: 0, byCategory: new Map() };
   for (const x of allItems) {
     if (!x.date.startsWith(m)) continue;
     if (x.amount > 0) { t.income += x.amount; continue; }
     const value = -x.amount;
     t.expense += value;
     t.byCategory.set(x.category, (t.byCategory.get(x.category) || 0) + value);
-    if (x.isFixed) t.fixed += value;
-    else if (x.date <= today) t.variable += value;
+    if (x.isOneTime) t.oneTime += value;
+    else if (x.isFixed) t.fixed += value;
   }
   return t;
+}
+
+const hasData = m => allItems.some(x => x.date.startsWith(m));
+
+// סך ההוצאות מול החודש הקודם
+function expenseTrend(m) {
+  const previous = shiftMonth(m, -1);
+  if (!hasData(previous)) return { text: 'חודש ראשון למעקב', tone: '' };
+  const diff = Math.round(totals(m).expense - totals(previous).expense);
+  const partial = m === new Date().toLocaleDateString('en-CA').slice(0, 7) ? ' (עד כה)' : '';
+  if (!diff) return { text: 'הוצאות כמו בחודש שעבר' + partial, tone: '' };
+  return { text: `${diff < 0 ? 'פחות' : 'יותר'} ב-${whole.format(Math.abs(diff))} מהחודש שעבר${partial}`, tone: diff < 0 ? 'less' : 'more' };
 }
 
 function renderOverview() {
@@ -452,13 +506,14 @@ function renderOverview() {
   if (!allItems.length) return;
 
   const t = totals(month);
-  const goal = settings.monthlySavingsGoal;
-  const remaining = t.income - (t.fixed + goal + t.variable);
   const net = t.income - t.expense;
   $('monthName').textContent = monthLabel(month);
-  $('remaining').textContent = money.format(remaining);
-  $('hero').classList.toggle('negative', remaining < 0);
-  $('breakdown').textContent = `קבועות ${whole.format(t.fixed)} · משתנות ${whole.format(t.variable)} · חיסכון ${whole.format(goal)}`;
+  $('netFlow').textContent = money.format(net);
+  $('hero').classList.toggle('negative', net < 0);
+  const trend = expenseTrend(month);
+  $('trend').textContent = trend.text;
+  $('trend').className = 'trend ' + trend.tone;
+  $('breakdown').textContent = `קבועות: ${whole.format(t.fixed)} • שוטף: ${whole.format(t.expense - t.fixed - t.oneTime)} • חד-פעמי: ${whole.format(t.oneTime)}`;
   $('income').textContent = whole.format(t.income);
   $('expense').textContent = whole.format(t.expense);
   $('net').textContent = whole.format(net);
@@ -554,6 +609,7 @@ function renderList() {
         textContent: [dayLabel(x.date), x.category, ACCOUNT_TYPES[x.accountType], x.isFixed ? 'קבועה' : ''].filter(Boolean).join(' · ')
       })
     );
+    if (x.isOneTime) text.append(Object.assign(document.createElement('span'), { className: 'tag', textContent: 'חד-פעמית' }));
     const amount = Object.assign(document.createElement('b'), {
       className: x.amount > 0 ? 'green' : 'red',
       textContent: (x.amount > 0 ? '+' : '') + money.format(x.amount)
@@ -573,6 +629,8 @@ function openEditor(item) {
   $('editCategory').value = item.category;
   $('editFixed').checked = item.isFixed;
   $('editFixed').parentElement.hidden = item.amount > 0;
+  $('editOneTime').checked = item.isOneTime === true;
+  $('editOneTime').parentElement.hidden = item.amount > 0;
   $('editor').showModal();
 }
 
@@ -603,10 +661,14 @@ $('goImport').addEventListener('click', () => document.querySelector('nav [data-
   $(id).addEventListener('input', () => { listLimit = 100; renderList(); }));
 $('more').addEventListener('click', () => { listLimit += 100; renderList(); });
 $('editSave').addEventListener('click', () => editAction(() =>
-  saveTransaction({ ...editing, category: $('editCategory').value, isFixed: editing.amount < 0 && $('editFixed').checked })));
+  saveTransaction({ ...editing, category: $('editCategory').value, isFixed: editing.amount < 0 && $('editFixed').checked,
+    isOneTime: editing.amount < 0 && $('editOneTime').checked })));
 $('editDelete').addEventListener('click', () => {
   if (confirm('למחוק את התנועה? אי אפשר לבטל.')) editAction(() => deleteTransaction(editing.id));
 });
+// תנועה לא יכולה להיות גם קבועה וגם חד-פעמית
+$('editFixed').addEventListener('change', () => { if ($('editFixed').checked) $('editOneTime').checked = false; });
+$('editOneTime').addEventListener('change', () => { if ($('editOneTime').checked) $('editFixed').checked = false; });
 $('editClose').addEventListener('click', () => $('editor').close());
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => settings && renderOverview());
 // הספריות נטענות אחרי הסקריפט הזה: מציירים שוב כשהכל נטען
@@ -620,6 +682,7 @@ document.querySelector('nav').addEventListener('click', e => {
   document.querySelectorAll('.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + btn.dataset.tab));
   setStatus('');
   window.scrollTo(0, 0);
+  showAdvisorButton(btn.dataset.tab);
 });
 
 $('saveGoal').addEventListener('click', async () => {
@@ -982,7 +1045,7 @@ function findRecurring() {
   const byName = new Map();
   for (const x of allItems) {
     const name = normalizeText(x.title);
-    if (x.amount >= 0 || !name) continue;
+    if (x.amount >= 0 || !name || x.isOneTime) continue;
     if (!byName.has(name)) byName.set(name, []);
     byName.get(name).push(x);
   }
@@ -994,7 +1057,7 @@ function findRecurring() {
       const months = new Set(group.map(x => x.date.slice(0, 7))).size;
       if (months >= 2) {
         const last = group.reduce((a, b) => b.date > a.date ? b : a);
-        found.push({ title: last.title, amount: -last.amount, months, yearly: -last.amount * 12 });
+        found.push({ title: last.title, category: last.category, amount: -last.amount, months, yearly: -last.amount * 12 });
       }
     };
     for (const x of list) {
@@ -1074,11 +1137,10 @@ function anonymize(title) {
   return title.replace(/\S+@\S+/g, '').replace(/\d[\d\-*\/.]{2,}\d/g, '').replace(/\s+/g, ' ').trim() || 'ללא תיאור';
 }
 
-function buildSummary() {
-  const month = goalMonth();
+function buildSummary(month = goalMonth()) {
   const t = totals(month);
   const n = value => whole.format(value).replace(/[\u200e\u200f]/g, '');
-  const top = allItems.filter(x => x.date.startsWith(month) && x.amount < 0 && !x.isFixed)
+  const top = allItems.filter(x => x.date.startsWith(month) && x.amount < 0 && !x.isFixed && !x.isOneTime)
     .sort((a, b) => a.amount - b.amount).slice(0, 10);
   const recurring = findRecurring();
   return [
@@ -1086,7 +1148,8 @@ function buildSummary() {
     '',
     `הכנסות: ${n(t.income)}`,
     `הוצאות קבועות: ${n(t.fixed)}`,
-    `הוצאות משתנות: ${n(t.expense - t.fixed)}`,
+    `הוצאות שוטפות: ${n(t.expense - t.fixed - t.oneTime)}`,
+    `הוצאות חד-פעמיות: ${n(t.oneTime)}`,
     `תזרים נטו: ${n(t.income - t.expense)}`,
     `יעד חיסכון חודשי: ${n(settings.monthlySavingsGoal)}`,
     '',
@@ -1097,7 +1160,7 @@ function buildSummary() {
     'מנויים וחיובים חוזרים:',
     ...(recurring.length ? recurring.map(r => `- ${anonymize(r.title)}: ${n(r.amount)} (כ-${n(r.yearly)} בשנה)`) : ['- לא זוהו']),
     '',
-    '10 ההוצאות המשתנות הגדולות בחודש:',
+    '10 ההוצאות השוטפות הגדולות בחודש:',
     ...(top.length ? top.map((x, i) => `${i + 1}. ${anonymize(x.title)} (${x.category}): ${n(-x.amount)}`) : ['- אין'])
   ].join('\n');
 }
@@ -1113,7 +1176,8 @@ function copyWithTextarea(text) {
   area.value = text;
   area.readOnly = true;          // לא פותח מקלדת
   area.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
-  document.body.append(area);
+  // כשדיאלוג מודאלי פתוח, שאר הדף אינו ניתן לבחירה: השדה הזמני חייב להיות בתוכו
+  (document.querySelector('dialog[open]') || document.body).append(area);
   area.focus();
   area.select();
   area.setSelectionRange(0, text.length);
@@ -1313,6 +1377,269 @@ $('icsBtn').addEventListener('click', () => {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 });
+
+/* ---------- יועץ אישי (מקומי בלבד) ---------- */
+
+const QUICK_QUESTIONS = ['איפה לחסוך 500₪?', 'איך אני מול היעד?', 'איפה הכסף בורח?', 'בדיקת מנויים', 'כמה הוצאתי החודש בהשוואה לרגיל?'];
+
+// נושאים מוכרים: ביטוי בשאלה -> קטגוריה וטיפים
+const TOPICS = [
+  { category: 'סופר', re: /סופר|מכולת|קניות אוכל|מזון לבית/, tips: [
+    'קנו עם רשימה ואחרי ארוחה, זה מקטין קניות אימפולסיביות.', 'עברו למותג הפרטי במוצרי בסיס.', 'קנייה גדולה אחת בשבוע במקום השלמות במכולת.'] },
+  { category: 'מזון ומשלוחים', re: /משלוח|וולט|wolt|תן ביס|מסעד|אוכל בחוץ|קפה/, tips: [
+    'קבעו מראש מספר משלוחים לשבוע.', 'איסוף עצמי חוסך דמי משלוח, שירות וטיפ.', 'בשלו כמות כפולה והקפיאו, לערבים בלי כוח.'] },
+  { category: 'רכב ודלק', re: /דלק|רכב|תדלוק|חניה|חנייה|תחבורה/, tips: [
+    'תדלקו בשירות עצמי ובדקו הנחות במועדון או בכרטיס.', 'בדקו לחץ אוויר בצמיגים אחת לחודש.', 'השוו מחירי ביטוח לפני החידוש.'] },
+  { category: 'קניות', re: /קניות|בגדים|אמזון|עלי אקספרס|shein|temu/, tips: [
+    'המתינו 48 שעות לפני קנייה לא דחופה.', 'מחקו כרטיס שמור מאפליקציות קניות.', 'קבעו תקציב חודשי קבוע לקניות.'] },
+  { category: 'פנאי', re: /בילוי|פנאי|חופש|טיול|הופע|סרט|בר\b/, tips: [
+    'קבעו תקציב בילויים שבועי ועקבו אחריו.', 'חפשו הטבות דרך מועדונים ומקום העבודה.', 'החליפו בילוי אחד בחודש בחלופה חינמית.'] }
+];
+
+// קטגוריות שלא מציעים לקצץ בהן, וקטגוריות חובה שאפשר לקצץ בהן רק מעט
+const NO_CUT = ['חשבונות ודיור', 'בריאות'];
+
+const chatMonth = () => document.querySelector('.tab.active').id === 'tab-goals' ? goalMonth() : month;
+const inMonth = m => allItems.filter(x => x.date.startsWith(m));
+const countLabel = n => n === 1 ? 'עסקה אחת' : `${n} עסקאות`;
+const sumExpense = list => list.reduce((sum, x) => sum - x.amount, 0);
+
+function parseTarget(question) {
+  const match = question.replace(/(\d),(?=\d{3})/g, '$1').replace(/50.?30.?20/g, '').match(/\d+(\.\d+)?/);
+  return match && Number(match[0]) > 0 ? Math.round(Number(match[0])) : 500;
+}
+
+function savingPlan(m, target) {
+  const list = inMonth(m).filter(x => x.amount < 0 && typeOf(x.category) !== 'income');
+  // מנויים: חיובים חוזרים בפנאי או בתקשורת שחויבו בחודש הנבחר
+  const inThisMonth = new Set(list.map(x => normalizeText(x.title)));
+  const subs = findRecurring()
+    .filter(r => ['פנאי', 'תקשורת'].includes(r.category) && inThisMonth.has(normalizeText(r.title)))
+    .map(r => ({ name: r.title, base: r.amount, cap: r.amount, sub: true }));
+  const subNames = new Set(subs.map(s => normalizeText(s.name)));
+  const byCategory = new Map();
+  for (const x of list) {
+    if (x.isFixed || x.isOneTime || NO_CUT.includes(x.category) || subNames.has(normalizeText(x.title))) continue;
+    byCategory.set(x.category, (byCategory.get(x.category) || 0) - x.amount);
+  }
+  const categories = [...byCategory].map(([name, base]) =>
+    ({ name, base, cap: base * (typeOf(name) === 'need' ? 0.2 : 0.5) }));
+  const picked = [...categories, ...subs].sort((a, b) => b.cap - a.cap).slice(0, 3);
+  if (!picked.length) return `ב${monthLabel(m)} אין הוצאות משתנות או מנויים שאפשר לקצץ בהם. בחרו חודש עם נתונים או ייבאו קובץ.`;
+
+  const capacity = picked.reduce((sum, p) => sum + p.cap, 0);
+  const ratio = Math.min(1, target / capacity);
+  let total = 0;
+  const lines = picked.map((p, i) => {
+    const cut = Math.round(p.cap * ratio);
+    total += cut;
+    const label = p.sub ? `מנוי ${p.name}` : p.name;
+    return `${i + 1}. ${label}: לקצץ ${whole.format(cut)} מתוך ${whole.format(p.base)} (${Math.round(cut / p.base * 100)}%)` +
+      (p.sub ? ' · לבטל או לעבור לחבילה זולה' : '');
+  });
+  return [
+    `תוכנית לחיסכון של ${whole.format(target)} בחודש, לפי ${monthLabel(m)}:`,
+    ...lines,
+    `סה"כ: ${whole.format(total)} בחודש · ${whole.format(total * 12)} בשנה`,
+    ...(capacity < target ? [`זה המקסימום הסביר מ-3 הסעיפים האלה. חסרים ${whole.format(target - total)}.`] : [])
+  ].join('\n');
+}
+
+function searchAnswer(m, term) {
+  const topic = TOPICS.find(t => t.re.test(term));
+  const find = word => {
+    const category = allCategories().find(c => normalizeText(c) === word) ||
+      (topic && topic.category) ||
+      allCategories().find(c => normalizeText(c).split(/[ \/]/).some(part => part === word || part === 'ו' + word));
+    // שם עסק מפורש (למשל וולט) עדיף על הקטגוריה הרחבה שלו
+    const byTitle = x => normalizeText(x.title).includes(word);
+    const useTitle = allItems.some(x => x.amount < 0 && byTitle(x)) && (!category || !normalizeText(category).includes(word));
+    if (!useTitle && !category) return null;
+    return { label: useTitle ? `"${word}"` : `קטגוריית ${category}`, match: useTitle ? byTitle : x => x.category === category };
+  };
+  // "בוולט" -> "וולט": מסירים אות שימוש רק אם כך נמצא שם עסק
+  const titleHas = word => allItems.some(x => x.amount < 0 && normalizeText(x.title).includes(word));
+  const bare = /^[בלה]./.test(term) ? term.slice(1) : '';
+  const found = bare && !titleHas(term) && titleHas(bare) ? find(bare) : find(term) || (bare ? find(bare) : null);
+  if (!found) return `לא מצאתי תנועות או קטגוריה שמתאימות ל"${term}".`;
+  const get = key => inMonth(key).filter(x => x.amount < 0 && found.match(x));
+  const now = get(m), before = get(shiftMonth(m, -1));
+  const diff = sumExpense(now) - sumExpense(before);
+  return [
+    `${found.label} ב${monthLabel(m)}: ${money.format(sumExpense(now))} (${countLabel(now.length)}).`,
+    before.length ? `בחודש הקודם: ${money.format(sumExpense(before))} (${countLabel(before.length)}). ` +
+      (Math.round(diff) ? `${diff > 0 ? 'עלייה' : 'ירידה'} של ${money.format(Math.abs(diff))}.` : 'ללא שינוי.')
+      : 'בחודש הקודם לא היו תנועות כאלה.'
+  ].join('\n');
+}
+
+// "רגיל" = החודש הקודם; שוטף (כולל קבועות) מושווה בנפרד מהחד-פעמי
+function compareAnswer(m) {
+  const now = totals(m), before = totals(shiftMonth(m, -1));
+  const regular = t => t.expense - t.oneTime;
+  const head = [
+    `ב${monthLabel(m)} הוצאתם ${whole.format(now.expense)}:`,
+    `שוטף וקבועות ${whole.format(regular(now))} · חד-פעמי ${whole.format(now.oneTime)}`
+  ];
+  if (!hasData(shiftMonth(m, -1))) return [...head, 'חודש ראשון למעקב, ולכן אין עדיין "רגיל" להשוות אליו.'].join('\n');
+  const diff = Math.round(regular(now) - regular(before));
+  return [
+    ...head,
+    `בחודש הקודם: שוטף וקבועות ${whole.format(regular(before))} · חד-פעמי ${whole.format(before.oneTime)}`,
+    !diff ? 'בלי החד-פעמיות, ההוצאה זהה לרגיל.' :
+      `בלי החד-פעמיות, ${diff > 0 ? 'יותר' : 'פחות'} ב-${whole.format(Math.abs(diff))} מהרגיל.`,
+    ...(m === currentMonth() ? ['שימו לב: החודש עוד לא הסתיים.'] : [])
+  ].join('\n');
+}
+
+function goalAnswer(m) {
+  const t = totals(m);
+  const goal = settings.monthlySavingsGoal;
+  const saved = t.income - t.expense;
+  const { need, want, income } = budgetTotals(m);
+  const pct = v => Math.round(v / income * 100) + '%';
+  return [
+    `תמונת מצב ל${monthLabel(m)}:`,
+    `הכנסות ${whole.format(t.income)} · הוצאות ${whole.format(t.expense)} · נטו ${whole.format(saved)}`,
+    income > 0 ? `50/30/20 אצלכם: חובה ${pct(need)} · פנאי ${pct(want)} · חיסכון ${pct(income - need - want)}` : 'אין הכנסות בחודש הזה, ולכן אין חישוב 50/30/20.',
+    !goal ? 'לא הוגדר יעד חיסכון. אפשר להגדיר בלשונית "יעדים".' :
+      saved >= goal ? `עומדים ביעד של ${whole.format(goal)}, עם עודף של ${whole.format(saved - goal)}.` :
+      `חסרים ${whole.format(goal - saved)} ליעד של ${whole.format(goal)}.`
+  ].join('\n');
+}
+
+function subscriptionsAnswer(m) {
+  const recurring = findRecurring();
+  const names = new Set(recurring.map(r => normalizeText(r.title)));
+  const fixed = inMonth(m).filter(x => x.amount < 0 && x.isFixed && !names.has(normalizeText(x.title)));
+  if (!recurring.length && !fixed.length) return 'לא זוהו חיובים חוזרים. נדרשים נתונים משני חודשים לפחות, או סימון תנועות כ"הוצאה קבועה".';
+  const monthly = recurring.reduce((sum, r) => sum + r.amount, 0) + sumExpense(fixed);
+  const line = (title, amount) => `• ${title}: ${money.format(amount)} בחודש · ${whole.format(amount * 12)} בשנה`;
+  return [
+    ...(recurring.length ? ['חיובים חוזרים:', ...recurring.map(r => line(r.title, r.amount))] : []),
+    ...(fixed.length ? [`קבועות נוספות ב${monthLabel(m)}:`, ...fixed.map(x => line(x.title || 'ללא תיאור', -x.amount))] : []),
+    `סה"כ: ${whole.format(monthly)} בחודש · ${whole.format(monthly * 12)} בשנה`
+  ].join('\n');
+}
+
+function leaksAnswer(m) {
+  const top = inMonth(m).filter(x => x.amount < 0 && !x.isFixed && !x.isOneTime).sort((a, b) => a.amount - b.amount).slice(0, 3);
+  if (!top.length) return `אין הוצאות שוטפות ב${monthLabel(m)}.`;
+  const jump = compareCategories(m).filter(c => c.diff > 0).sort((a, b) => b.diff - a.diff)[0];
+  return [
+    `ההוצאות השוטפות הגדולות ב${monthLabel(m)}:`,
+    ...top.map((x, i) => `${i + 1}. ${x.title || 'ללא תיאור'} (${x.category}): ${money.format(-x.amount)}`),
+    totals(shiftMonth(m, -1)).expense <= 0 ? 'אין נתונים מהחודש הקודם להשוואה.' :
+      !jump ? 'אף קטגוריה לא עלתה מהחודש הקודם.' :
+      `הזינוק החד ביותר: ${jump.category}, +${whole.format(jump.diff)} (${percentChange(jump)}) מהחודש הקודם.`
+  ].join('\n');
+}
+
+function tipsAnswer(m, question) {
+  const topic = TOPICS.find(t => t.re.test(question));
+  if (!topic) return { text: [
+    'כמה טיפים כלליים:',
+    '• העבירו את סכום החיסכון ביום המשכורת, לפני שמוציאים.',
+    '• עברו פעם בחודש על המנויים ובטלו מה שלא בשימוש.',
+    '• קבעו תקציב שבועי להוצאות המשתנות.'
+  ].join('\n'), next: 'איפה הכסף בורח?' };
+  const spent = sumExpense(inMonth(m).filter(x => x.amount < 0 && x.category === topic.category));
+  return { text: [`${topic.category}: ${whole.format(spent)} ב${monthLabel(m)}.`, ...topic.tips.map(t => '• ' + t)].join('\n'),
+    next: 'איפה לחסוך 500₪?' };
+}
+
+function answer(question, m) {
+  if (!allItems.length) return { text: 'עדיין אין נתונים. ייבאו קובץ בלשונית "ייבוא" ואז אוכל לעזור.' };
+  const q = normalizeText(question).replace(/[?!]+/g, '').trim();
+  if (/לרגיל|מהרגיל|ליום|יומי|מותר לי/.test(q)) return { text: compareAnswer(m) };
+  const search = q.match(/כמה(?: כסף)? (?:הוצאתי|יצא(?: לי)?|שילמתי|בזבזתי)(?: על | ב-| ל-| )(.+)/);
+  const term = search && search[1].replace(/(^| )(החודש|בחודש הזה|עד עכשיו|סהכ)(?= |$)/g, '').trim();
+  if (term) {
+    if (/מנוי|קבוע/.test(term)) return { text: subscriptionsAnswer(m) };
+    return { text: searchAnswer(m, term) };
+  }
+  if (/מנוי|קבוע|חוזר/.test(q)) return { text: subscriptionsAnswer(m) };
+  if (/בורח|הכי גדול|הוצאה גדולה/.test(q)) return { text: leaksAnswer(m) };
+  const wantsSaving = /לחסוך|לקצץ|לצמצם/.test(q);
+  if (wantsSaving && (/\d/.test(q) || !TOPICS.some(t => t.re.test(q)))) return { text: savingPlan(m, parseTarget(q)) };
+  if (/יעד|50.?30.?20/.test(q)) return { text: goalAnswer(m) };
+  return tipsAnswer(m, q);
+}
+
+// הטקסט ל-Claude: השאלה (בלי אימייל ומספרים מזהים) + הסיכום המסונן הקיים
+function claudePrompt(question, m) {
+  const clean = question.replace(/\S+@\S+/g, '').replace(/\d[\d\-*\/.]{4,}\d/g, '').trim();
+  return `השאלה שלי: ${clean}\n\n${buildSummary(m)}`;
+}
+
+function addMessage(who, text) {
+  const box = Object.assign(document.createElement('div'), { className: 'msg ' + who });
+  box.append(Object.assign(document.createElement('p'), { textContent: text }));
+  $('chatLog').append(box);
+  return box;
+}
+
+const chatButton = (label, onclick) =>
+  Object.assign(document.createElement('button'), { type: 'button', textContent: label, onclick });
+
+function ask(question) {
+  question = question.trim();
+  if (!question || !settings) return;
+  const m = chatMonth();
+  const mine = addMessage('user', question);
+  let reply;
+  try { reply = answer(question, m); }
+  catch (e) { reply = { text: 'לא הצלחתי לחשב תשובה: ' + e.message }; }
+  const box = addMessage('bot', reply.text);
+  const copy = chatButton('העתק שאלה + נתונים ל-Claude', async () => {
+    const text = claudePrompt(question, m);
+    if (await copyText(text)) { copy.textContent = 'הועתק ✓'; return; }
+    copy.textContent = 'ההעתקה נכשלה, העתיקו ידנית';
+    if (!box.querySelector('textarea')) {
+      box.append(Object.assign(document.createElement('textarea'), { value: text, readOnly: true }));
+    }
+  });
+  box.append(copy);
+  if (reply.next) box.append(chatButton(reply.next, () => ask(reply.next)));
+  // מציגים את תחילת התשובה, גם כשהיא ארוכה
+  $('chatLog').scrollTop = mine.offsetTop - $('chatLog').offsetTop - 8;
+}
+
+function sendChat() {
+  ask($('chatInput').value);
+  $('chatInput').value = '';
+}
+
+function showAdvisorButton(tab) {
+  const show = tab === 'overview' || tab === 'goals';
+  $('advisorOpen').hidden = !show;
+  document.body.classList.toggle('has-fab', show);
+}
+
+// באייפון המקלדת לא מקטינה את הדף: מתאימים את החלון לאזור הנראה
+function fitAdvisor() {
+  const vv = window.visualViewport;
+  if (!vv || !$('advisor').open) return;
+  $('advisor').style.height = vv.height + 'px';
+  $('advisor').style.top = vv.offsetTop + 'px';
+  $('advisor').classList.toggle('keyboard', window.innerHeight - vv.height > 120);
+}
+
+$('chips').append(...QUICK_QUESTIONS.map(q => chatButton(q, () => ask(q))));
+$('advisorOpen').addEventListener('click', () => {
+  $('advisorMonth').textContent = 'לפי הנתונים של ' + monthLabel(chatMonth());
+  if (!$('chatLog').childElementCount) addMessage('bot', 'היי! בחרו שאלה מהירה או כתבו שאלה, למשל "כמה הוצאתי על סופר". הכל מחושב במכשיר בלבד.');
+  $('advisor').showModal();
+  fitAdvisor();
+});
+$('advisorClose').addEventListener('click', () => $('advisor').close());
+$('chatSend').addEventListener('click', sendChat);
+$('chatInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) sendChat(); });
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', fitAdvisor);
+  window.visualViewport.addEventListener('scroll', fitAdvisor);
+}
+showAdvisorButton('overview');
 
 /* ---------- אתחול ---------- */
 

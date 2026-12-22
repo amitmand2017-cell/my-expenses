@@ -75,6 +75,24 @@ tr.header td{background:var(--accent);color:#fff}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
 .stats .card{margin:0;padding:12px 6px;text-align:center}
 .stats b{display:block;font-size:16px;white-space:nowrap}
+.stats button.card{border:0;color:var(--text);line-height:1.45}
+.stats button.card span{display:block}
+.stats button.card:active{opacity:.6}
+.stats .card small{display:block;margin-top:2px;font-size:11px;color:var(--accent)}
+#sheet{padding:0;max-height:85%;max-height:85dvh;overflow:hidden}
+#sheet[open]{display:flex;flex-direction:column}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:.5px solid var(--line)}
+.sheet-head h2{font-size:18px}
+.sheet-head button{flex:none;min-width:56px;min-height:44px;border:0;border-radius:10px;background:var(--bg);color:var(--accent);font-weight:600}
+#sheetBody{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 16px calc(env(safe-area-inset-bottom) + 16px);overflow-wrap:anywhere}
+#sheetBody b{white-space:nowrap}
+#sheetBody summary{justify-content:space-between;gap:12px;color:var(--text);border-bottom:.5px solid var(--line)}
+#sheetBody summary span::before{content:'◂ ';color:var(--accent)}
+#sheetBody details[open] summary span::before{content:'▾ '}
+#sheetBody details .items{padding-inline-start:16px}
+.equation{margin:14px 0;padding:14px;border-radius:14px;background:var(--bg);font-size:22px;font-weight:700}
+.equation div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:4px 0}
+.equation div:last-child{border-top:2px solid var(--line);margin-top:4px;padding-top:8px}
 .green{color:#248a3d}.red{color:#d70015}
 .chart{position:relative;height:230px}
 .legend{list-style:none;margin-top:12px}
@@ -156,9 +174,9 @@ body.has-fab{padding-bottom:calc(env(safe-area-inset-bottom) + 144px)}
         <small id="breakdown"></small>
       </div>
       <div class="stats">
-        <div class="card"><span class="muted">הכנסות</span><b class="green" id="income"></b></div>
-        <div class="card"><span class="muted">הוצאות</span><b class="red" id="expense"></b></div>
-        <div class="card"><span class="muted">תזרים נטו</span><b id="net"></b></div>
+        <button type="button" class="card" data-sheet="income" aria-haspopup="dialog"><span class="muted">הכנסות</span><b class="green" id="income"></b><small>לפירוט ◂</small></button>
+        <button type="button" class="card" data-sheet="expense" aria-haspopup="dialog"><span class="muted">הוצאות</span><b class="red" id="expense"></b><small>לפירוט ◂</small></button>
+        <button type="button" class="card" data-sheet="net" aria-haspopup="dialog"><span class="muted">תזרים נטו</span><b id="net"></b><small>לפירוט ◂</small></button>
       </div>
       <div class="card">
         <h2>סיכום חודשי 50/30/20</h2>
@@ -285,6 +303,14 @@ body.has-fab{padding-bottom:calc(env(safe-area-inset-bottom) + 144px)}
   </section>
   <div id="status" class="muted" role="status"></div>
 </main>
+
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="sheet-head">
+    <h2 id="sheetTitle"></h2>
+    <button type="button" id="sheetClose">סגירה</button>
+  </div>
+  <div id="sheetBody"></div>
+</dialog>
 
 <dialog id="editor">
   <h2 id="editTitle"></h2>
@@ -1204,6 +1230,116 @@ $('clearData').addEventListener('click', async () => {
     await render();
     setStatus('כל התנועות נמחקו');
   } catch (e) { setStatus('המחיקה נכשלה: ' + e.message); }
+});
+
+/* ---------- פירוט כרטיסי הסיכום ---------- */
+
+// כל הטקסט נכנס דרך textContent
+const el = (tag, text = '', className = '') =>
+  Object.assign(document.createElement(tag), { textContent: text, className });
+
+function itemList(list, detail, value) {
+  const ul = el('ul', '', 'items');
+  ul.append(...list.map(x => listItem(x.title || 'ללא תיאור', detail(x), value(x))));
+  return ul;
+}
+
+const sheetButton = (label, onclick, className = 'btn') =>
+  Object.assign(el('button', label, className), { type: 'button', onclick });
+
+function goToImport() {
+  $('sheet').close();
+  document.querySelector('nav [data-tab=import]').click();
+}
+
+function incomeSheet(m, t) {
+  const list = inMonth(m).filter(x => x.amount > 0).sort((a, b) => b.amount - a.amount);
+  if (!list.length) return [el('p', 'אין הכנסות בחודש הזה.'), sheetButton('לטאב "ייבוא"', goToImport)];
+  return [itemList(list,
+    x => dayLabel(x.date) + (list.length > 1 ? ` · ${Math.round(x.amount / t.income * 100)}% מההכנסות` : ''),
+    x => money.format(x.amount))];
+}
+
+function expenseSheet(m, t) {
+  const list = inMonth(m).filter(x => x.amount < 0).sort((a, b) => a.amount - b.amount);
+  if (!list.length) return [el('p', 'אין הוצאות בחודש הזה.'), sheetButton('לטאב "ייבוא"', goToImport)];
+  const summary = el('p', `קבועות: ${whole.format(t.fixed)} • שוטף: ${whole.format(t.expense - t.fixed - t.oneTime)} • חד-פעמי: ${whole.format(t.oneTime)}`, 'muted');
+  const categories = [...t.byCategory].sort((a, b) => b[1] - a[1]).map(([category, total]) => {
+    const details = el('details');
+    const head = el('summary');
+    head.append(el('span', category), el('b', `${money.format(total)} · ${Math.round(total / t.expense * 100)}%`));
+    details.append(head, itemList(list.filter(x => x.category === category),
+      x => `${dayLabel(x.date)} · ${x.isOneTime ? 'חד-פעמי' : x.isFixed ? 'קבועה' : 'שוטף'}`,
+      x => money.format(-x.amount)));
+    return details;
+  });
+  return [summary, ...categories];
+}
+
+// הקטגוריה הגדולה בהוצאות השוטפות: קודם פנאי ורצונות, ואם אין - כל שוטף
+function tip(m) {
+  const running = inMonth(m).filter(x => x.amount < 0 && !x.isFixed && !x.isOneTime);
+  const wants = running.filter(x => typeOf(x.category) !== 'need');
+  const sums = new Map();
+  for (const x of wants.length ? wants : running) sums.set(x.category, (sums.get(x.category) || 0) - x.amount);
+  const top = [...sums].sort((a, b) => b[1] - a[1])[0];
+  return top ? `כדאי להתחיל מ"${top[0]}": ${whole.format(top[1])} בהוצאות השוטפות החודש.` : '';
+}
+
+function netSheet(m, t) {
+  const net = Math.round((t.income - t.expense) * 100) / 100;
+  const equation = el('div', '', 'equation');
+  equation.append(...[['הכנסות:', t.income, 'green'], ['פחות הוצאות:', t.expense, 'red'], ['= תזרים נטו:', net, net < 0 ? 'red' : 'green']]
+    .map(([label, value, color]) => {
+      const row = el('div');
+      row.append(el('span', label), el('b', money.format(value), color));
+      return row;
+    }));
+
+  const goal = settings.monthlySavingsGoal;
+  let verdict = !t.income && !t.expense ? 'אין עדיין תנועות בחודש הזה.' :
+    net > 0 ? `החודש חסכת ${money.format(net)} — זה כסף שנשאר אצלך.` :
+    net < 0 ? `החודש הוצאת ${money.format(-net)} יותר ממה שנכנס — שווה לבדוק אם זו הוצאה חד-פעמית או מקום לצמצם.` :
+    'החודש יצא בדיוק מה שנכנס.';
+  if (net > 0 && goal) verdict += net >= goal ?
+    ` עברת את יעד החיסכון (${money.format(goal)}) ב-${money.format(net - goal)}.` :
+    ` חסרים ${money.format(goal - net)} ליעד החיסכון (${money.format(goal)}).`;
+
+  const advice = tip(m);
+  return [
+    el('p', 'תזרים נטו הוא כמה כסף באמת נשאר לך בכיס (או ירד מהחשבון) בסוף החודש אחרי כל ההוצאות.'),
+    equation,
+    el('p', verdict),
+    ...(advice ? [el('p', advice, 'muted')] : []),
+    sheetButton('לפירוט ההוצאות', () => openSheetView('expense')),
+    sheetButton('התייעץ ביועץ האישי', () => { $('sheet').close(); $('advisorOpen').click(); }, 'btn secondary')
+  ];
+}
+
+const SHEETS = {
+  income: { render: incomeSheet, title: (m, t) => `הכנסות ${monthLabel(m)}: ${money.format(t.income)}` },
+  expense: { render: expenseSheet, title: (m, t) => `הוצאות ${monthLabel(m)}: ${money.format(t.expense)}` },
+  net: { render: netSheet, title: m => `תזרים נטו · ${monthLabel(m)}` }
+};
+
+function openSheetView(kind) {
+  const t = totals(month);
+  $('sheetTitle').textContent = SHEETS[kind].title(month, t);
+  $('sheetBody').replaceChildren(...SHEETS[kind].render(month, t));
+  if (!$('sheet').open) $('sheet').showModal();
+  $('sheetBody').scrollTop = 0;
+}
+
+document.querySelector('.stats').addEventListener('click', e => {
+  const card = e.target.closest('[data-sheet]');
+  if (card) openSheetView(card.dataset.sheet);
+});
+$('sheetClose').addEventListener('click', () => $('sheet').close());
+// לחיצה על הרקע הכהה (מחוץ לחלון) סוגרת
+$('sheet').addEventListener('click', e => {
+  if (e.target !== $('sheet')) return;
+  const box = $('sheet').getBoundingClientRect();
+  if (e.clientY < box.top || e.clientY > box.bottom || e.clientX < box.left || e.clientX > box.right) $('sheet').close();
 });
 
 /* ---------- 50/30/20 ---------- */

@@ -37,7 +37,7 @@ h1{font-size:34px;font-weight:700;margin:8px 0 16px}
 .muted{color:var(--muted);font-size:15px}
 .big{font-size:30px;font-weight:700}
 label{display:block;margin-bottom:8px;font-weight:600}
-input[type=number],input[type=time]{
+input[type=number],input[type=time],input[type=password]{
   width:100%;min-height:48px;font:inherit;padding:10px 12px;margin-bottom:12px;
   border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);
 }
@@ -140,7 +140,7 @@ body.has-fab{padding-bottom:calc(env(safe-area-inset-bottom) + 144px)}
 .msg.user{align-self:flex-start;background:var(--accent);color:#fff;border-bottom-right-radius:5px}
 .msg.bot{align-self:flex-end;background:var(--card);border-bottom-left-radius:5px}
 .msg button{min-height:36px;margin-top:8px;margin-left:6px;padding:4px 12px;border:0;border-radius:10px;background:var(--bg);color:var(--accent);font-size:13px}
-.msg textarea{height:120px}
+.msg textarea{display:block;width:100%;height:120px;margin-top:8px}
 #chips{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;flex:none}
 #chips button{flex:none;min-height:40px;padding:4px 14px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--accent);font-size:15px}
 .chat-bar{display:flex;gap:8px;padding:8px 12px calc(env(safe-area-inset-bottom) + 8px);background:var(--card);border-top:.5px solid var(--line)}
@@ -206,6 +206,9 @@ body.has-fab{padding-bottom:calc(env(safe-area-inset-bottom) + 144px)}
 @media (prefers-reduced-motion:reduce){#splash,#splash *{animation:none!important;transition:none!important}.pulse .halo{display:none}}
 .banner{margin-bottom:16px;border-inline-start:4px solid var(--accent)}
 .banner.error{border-inline-start-color:#ff3b30}
+.backup-actions{display:flex;gap:8px}
+.backup-actions .btn{flex:1;min-height:44px;margin-top:4px}
+#backupMsg:empty{display:none}
 .items.accounts li{display:block}
 .badge{display:inline-block;padding:0 8px;border-radius:8px;font-size:12px;font-weight:600;color:#fff;margin-inline-start:6px}
 .badge.synced{background:#1d7a35}.badge.reconnect{background:#b35900}.badge.error{background:#d70015}.badge.archived{background:#6c6c70}
@@ -252,7 +255,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
 @media (min-width:900px){
   main{max-width:960px}
   #dashboard{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
-  #dashboard>.safe-hero,#dashboard>.sync,#dashboard>.month,#dashboard>#sharedCard,#dashboard>.more{grid-column:1/-1}
+  #dashboard>#freeCard,#dashboard>.safe-hero,#dashboard>.sync,#dashboard>.month,#dashboard>#sharedCard,#dashboard>.more{grid-column:1/-1}
   #tab-transactions,#tab-import,#tab-goals{max-width:600px;margin:0 auto}
   #dashboard[hidden]{display:none}
 }
@@ -260,10 +263,49 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
 #cashOpen,.budget .progress div.out,.top-row .progress span,.top-row .progress span.over{background:#dc2626}
 .budget .progress div{background:#16a34a}
 .budget .progress div.over{background:#dc2626}
+/* הזנה מהירה וחלוקה יומית */
+:root{--warn:#d97706}
+@media (prefers-color-scheme:dark){:root{--warn:#fb923c}}
+.quick{display:flex;gap:8px}
+.quick input{min-width:0;min-height:50px;margin:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+.quick #quickAmount{flex:0 0 6.5em}
+.quick #quickTitle{flex:1}
+.quick .btn{width:auto;margin:0;padding:0 16px}
+#quickHint:empty{display:none}
+.frame{margin-bottom:16px}
+.frame .used{margin:2px 0 6px}
+.frame .badge{font-weight:700;font-size:1.15em}
+.frame .badge.ok{color:var(--in)}
+.frame .badge.warn{color:var(--warn)}
+.frame .badge.over{color:var(--out)}
+.frame .badge:not(.ok,.warn,.over){color:var(--muted);font-size:1em}
+.frame label{display:flex;align-items:center;gap:8px;margin-top:6px}
+.frame input{flex:1;min-width:0;min-height:44px;margin:0;font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+#budgetFrames .progress div,#dailyList .progress div{background:var(--in)}
+#budgetFrames .progress div.warn,#dailyList .progress div.warn{background:var(--warn)}
+#budgetFrames .progress div.over,#dailyList .progress div.over{background:var(--out)}
 #cashCategories button,.actions button.expense,.btn.expense{background:#dc2626;color:#fff}
 .stats button[data-sheet=income] small{color:var(--in)}
 .stats button[data-sheet=expense] small{color:var(--out)}
 .btn.secondary.expense{color:var(--out)}
+.tips{display:flex;flex-wrap:wrap;gap:8px}
+.tips .tag{margin:0;padding:4px 10px;font-size:14px}
+/* תובנות בסקירה */
+#freeCard{text-align:center;border:2px solid var(--accent)}
+#freeCard h2{margin-bottom:4px}
+#freeAmount{display:block;font-size:clamp(32px,10vw,44px);line-height:1.2}
+#freeAmount:empty,#freeNote:empty{display:none}
+#freeCard.negative{border-color:var(--warn)}
+#freeCard.negative #freeAmount{color:var(--warn)}
+#leakList{list-style:none;margin:0;padding:0}
+#leakList li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;padding:8px 0;border-top:1px solid var(--line)}
+#leakList li>*{min-width:0;overflow-wrap:anywhere}
+#leakList small{flex-basis:100%}
+.quiz-opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.quiz-opts button{flex:1 1 40%;min-width:0;min-height:48px;padding:6px 10px;border:2px solid transparent;border-radius:12px;background:var(--bg);color:var(--text);font:inherit}
+.quiz-opts button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:600}
+#onboard h2{margin-bottom:12px}
+#onboard input{margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -296,16 +338,56 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
   <div class="card banner" id="appState" role="status"><p id="appStateText">טוען…</p><button type="button" class="btn secondary" id="appRetry" hidden>טעינה מחדש</button></div>
   <section class="tab active" id="tab-overview">
     <h1>סקירה</h1>
+    <div class="card banner" id="checkinCard" hidden>
+      <h2 id="checkinTitle"></h2>
+      <p id="checkinText"></p>
+      <button type="button" class="btn" id="checkinSeen"></button>
+      <button type="button" class="btn secondary" id="checkinIcs"></button>
+      <button type="button" class="btn secondary" id="checkinQuiz"></button>
+    </div>
+    <button type="button" class="btn secondary" id="checkinOpen" style="margin-bottom:16px" hidden></button>
     <div class="card" id="reminderBanner" role="status" hidden>
       <p id="reminderText"></p>
       <button class="btn" id="reminderImport">לייבוא עכשיו</button>
+    </div>
+    <div class="card banner" id="backupBanner" role="status" hidden>
+      <p id="backupText"></p>
+      <div class="backup-actions">
+        <button type="button" class="btn" id="backupNow">גבה עכשיו</button>
+        <button type="button" class="btn secondary" id="backupLater">לא עכשיו</button>
+      </div>
+      <p class="muted" id="backupMsg"></p>
     </div>
     <div class="card" id="emptyState" hidden>
       <h2>עדיין אין נתונים</h2>
       <p class="muted">ייבאו קובץ מהבנק או מחברת האשראי כדי לראות את התמונה החודשית.</p>
       <button class="btn" id="goImport">לייבוא תנועות</button>
     </div>
+    <div class="card" id="profileCard" hidden>
+      <h2>מותאם לפי הפרופיל</h2>
+      <div class="tips" id="profileTips"></div>
+    </div>
+    <div class="card">
+      <h2>כמה הוצאתי היום? (מזומן)</h2>
+      <form id="quickForm" class="quick" novalidate>
+        <input type="number" id="quickAmount" inputmode="decimal" min="0.01" step="0.01" placeholder="₪" aria-label="סכום">
+        <input type="text" id="quickTitle" placeholder="תיאור קצר" aria-label="תיאור קצר" maxlength="60" autocomplete="off" enterkeyhint="done">
+        <button class="btn">הוספה</button>
+      </form>
+      <p class="muted" id="quickHint" role="status"></p>
+    </div>
     <div id="dashboard" hidden>
+      <div class="card" id="freeCard">
+        <h2>כסף חופשי אמיתי</h2>
+        <b id="freeAmount" dir="auto"></b>
+        <p class="muted">הכנסות פחות קבועות והתחייבויות</p>
+        <p id="freeNote"></p>
+      </div>
+      <div class="card" id="leakCard" hidden>
+        <h2>איפה ברח הכסף?</h2>
+        <p class="muted" id="leakSubtitle"></p>
+        <ul id="leakList"></ul>
+      </div>
       <button type="button" class="safe-hero" id="safeCard" aria-haspopup="dialog"><span id="safeTitle"></span><b id="safeAmount"></b><span id="safeNote"></span></button>
       <button type="button" class="sync" id="syncStrip"></button>
       <button type="button" class="card safe" id="sharedCard" aria-haspopup="dialog" hidden><span class="muted" id="sharedTitle"></span><b id="sharedAmount"></b></button>
@@ -322,6 +404,38 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
         <h2 id="recentTitle"></h2>
         <div class="list recent" id="recent"></div>
         <button type="button" class="link" id="recentAll"></button>
+      </div>
+      <div class="card">
+        <h2>הוצאות לפי יום</h2>
+        <p class="muted">בלי קבועות וחד-פעמיות</p>
+      <div id="budgetFrames">
+        <div class="budget frame" data-period="day">
+          <div class="head"><strong>היום</strong><span class="badge"></span></div>
+          <p class="muted used"></p>
+          <div class="progress"><div></div></div>
+          <label><span>יעד (₪)</span> <input type="number" id="dayLimit" inputmode="decimal" min="0" step="1"></label>
+        </div>
+        <div class="budget frame" data-period="week">
+          <div class="head"><strong>השבוע (מיום ראשון)</strong><span class="badge"></span></div>
+          <p class="muted used"></p>
+          <div class="progress"><div></div></div>
+          <label><span>יעד (₪)</span> <input type="number" inputmode="decimal" min="0" step="1"></label>
+        </div>
+        <div class="budget frame" data-period="twoWeeks">
+          <div class="head"><strong>14 הימים האחרונים</strong><span class="badge"></span></div>
+          <p class="muted used"></p>
+          <div class="progress"><div></div></div>
+          <label><span>יעד (₪)</span> <input type="number" inputmode="decimal" min="0" step="1"></label>
+        </div>
+        <div class="budget frame" data-period="month">
+          <div class="head"><strong>כל החודש</strong><span class="badge"></span></div>
+          <p class="muted used"></p>
+          <div class="progress"><div></div></div>
+          <label><span>יעד (₪)</span> <input type="number" inputmode="decimal" min="0" step="1"></label>
+        </div>
+      </div>
+        <h2>פירוט יומי</h2>
+        <div id="dailyList"></div>
       </div>
       <details class="more" id="more-overview">
         <summary id="moreTitle"></summary>
@@ -450,6 +564,9 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
       <button class="btn" id="saveFund">שמירה</button>
     </div>
     <div class="card">
+      <button type="button" class="btn secondary" id="goalsIcs"></button>
+    </div>
+    <div class="card">
       <h2>תזכורת לייבוא</h2>
       <label for="remFreq">תדירות</label>
       <select id="remFreq"><option value="off">כבוי</option><option value="daily">כל יום</option><option value="weekly">כל שבוע</option></select>
@@ -485,6 +602,10 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
       <div id="householdBody"></div>
     </div>
     <div class="card">
+      <h2>פרופיל ומטרה</h2>
+      <button type="button" class="btn secondary" id="profileEdit">ערוך פרופיל ומטרה</button>
+    </div>
+    <div class="card">
       <h2>שפה / Language</h2>
       <button type="button" class="btn secondary" id="langToggle">English</button>
     </div>
@@ -500,10 +621,23 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
       <button class="btn secondary" id="importBtn">ייבוא גיבוי JSON</button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
       <button class="btn danger" id="clearData">נקה נתונים</button>
+      <button class="btn danger" id="wipeAll">מחק הכל</button>
     </div>
   </section>
   <div id="status" class="muted" role="status"></div>
 </main>
+
+<dialog id="password" aria-labelledby="passwordTitle">
+  <form method="dialog">
+    <h2 id="passwordTitle"></h2>
+    <p class="muted" id="passwordHint"></p>
+    <label><span id="passwordLabel"></span><input type="password" id="passwordInput" autocomplete="off"></label>
+    <label id="passwordAgainRow"><span id="passwordAgainLabel"></span><input type="password" id="passwordAgain" autocomplete="off"></label>
+    <p class="red" id="passwordError" role="alert"></p>
+    <button class="btn" id="passwordOk" value="ok"></button>
+    <button type="button" class="btn secondary" id="passwordCancel"></button>
+  </form>
+</dialog>
 
 <dialog id="sheet" aria-labelledby="sheetTitle">
   <div class="sheet-head">
@@ -512,6 +646,8 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
   </div>
   <div id="sheetBody"></div>
 </dialog>
+
+<dialog id="onboard" aria-labelledby="onboardTitle"></dialog>
 
 <dialog id="editor">
   <h2 id="editTitle"></h2>
@@ -574,6 +710,12 @@ const locale = () => tr('he-IL', 'en-IL');
 
 // טקסטים קבועים: המפתח הוא המקור בעברית
 const EN = {
+  'כמה הוצאתי היום? (מזומן)': 'What did I spend today? (cash)', 'תיאור קצר': 'Short description', 'הוספה': 'Add',
+  'כסף חופשי אמיתי': 'Truly free money', 'הכנסות פחות קבועות והתחייבויות': 'Income minus fixed costs and commitments', 'איפה ברח הכסף?': 'Where did the money slip away?',
+  'גבה עכשיו': 'Back up now', 'לא עכשיו': 'Not now',
+  'מותאם לפי הפרופיל': 'Suggested for your profile', 'פרופיל ומטרה': 'Profile and goal', 'ערוך פרופיל ומטרה': 'Edit profile and goal',
+  'הוצאות לפי יום': 'Spending by day', 'בלי קבועות וחד-פעמיות': 'Excluding fixed and one-time', 'יעד (₪)': 'Limit (₪)',
+  'היום': 'Today', 'השבוע (מיום ראשון)': 'This week (from Sunday)', '14 הימים האחרונים': 'Last 14 days', 'כל החודש': 'Whole month', 'פירוט יומי': 'Daily breakdown',
   'הכסף שלי': 'My Money', 'כניסה לאפליקציה': 'Open the app', 'ייבוא אקסל': 'Import Excel', 'שאל את היועץ': 'Ask the advisor', 'לסקירה': 'Overview',
   'סקירה': 'Overview', 'תנועות': 'Transactions', 'ייבוא': 'Import', 'יעדים': 'Goals',
   'לייבוא עכשיו': 'Import now', 'עדיין אין נתונים': 'No data yet', 'ייבאו קובץ מהבנק או מחברת האשראי כדי לראות את התמונה החודשית.': 'Import a bank or credit card file to see your month.',
@@ -600,7 +742,7 @@ const EN = {
   'העתק סיכום לניתוח ב-Claude': 'Copy summary for Claude', 'כדאי לעבור על הטקסט לפני שמדביקים אותו.': 'Review the text before pasting it.', 'טקסט הסיכום': 'Summary text',
   'מסך כניסה': 'Welcome screen', 'להציג מסך כניסה בפתיחת האפליקציה': 'Show the welcome screen on launch', 'צפייה במסך הכניסה': 'Preview welcome screen',
   'גיבוי': 'Backup', 'הנתונים נשמרים רק במכשיר הזה. מומלץ לגבות מדי פעם.': 'Data is stored only on this device. Back up occasionally.',
-  'ייצוא גיבוי JSON': 'Export JSON backup', 'ייבוא גיבוי JSON': 'Import JSON backup', 'נקה נתונים': 'Clear data',
+  'ייצוא גיבוי JSON': 'Export JSON backup', 'ייבוא גיבוי JSON': 'Import JSON backup', 'מחק הכל': 'Delete everything', 'נקה נתונים': 'Clear data',
   'סגירה': 'Close', 'הוצאה קבועה': 'Fixed expense', 'הוצאה חד-פעמית (ביטוח שנתי, טסט, אירוע, חופשה)': 'One-time expense (annual insurance, car test, event, holiday)',
   'מחיקת התנועה': 'Delete transaction', 'ביטול': 'Cancel', 
   'טוען…': 'Loading…', 'טעינה מחדש': 'Reload', 'היעד נשמר': 'Goal saved', 'יתרת הקרן נשמרה': 'Fund balance saved', 'יש להזין סכום חיובי': 'Enter a positive amount',
@@ -779,7 +921,10 @@ function openDB() {
       req.result.createObjectStore('settings');
     };
     req.onsuccess = () => {
-      req.result.onversionchange = () => req.result.close();
+      req.result.onversionchange = event => {
+        req.result.close();
+        if (event.newVersion === null) location.reload();   // "מחק הכל" בלשונית אחרת
+      };
       resolve(req.result);
     };
     req.onerror = () => reject(req.error);
@@ -916,10 +1061,238 @@ function normalizeReminder(raw) {
   };
 }
 
+/* ---------- מנוע פרופיל: התחלה (פונקציות טהורות) ---------- */
+const PROFILE_OPTIONS = {
+  lifeStage: ['16-20', '21-28', '29-45', '46-60', '60+'],
+  context: ['single', 'couple', 'kids', 'mortgage_rent', 'car'],
+  goalType: ['big_trip', 'emergency', 'debt_mortgage', 'home_car', 'vacation', 'monthly_balance'],
+  leaks: ['going_out', 'food_out', 'clothes', 'fuel_car', 'kids_activities'],
+  reminderDays: [4, 7, 14]
+};
+
+// מחזיר null כשאין פרופיל; שדה לא חוקי מושמט
+function normalizeProfile(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out = {};
+  for (const key of ['lifeStage', 'goalType', 'reminderDays']) {
+    if (PROFILE_OPTIONS[key].includes(raw[key])) out[key] = raw[key];
+  }
+  for (const key of ['context', 'leaks']) {
+    out[key] = PROFILE_OPTIONS[key].filter(v => Array.isArray(raw[key]) && raw[key].includes(v));
+  }
+  for (const key of ['goalTarget', 'goalMonths']) {
+    if (Number.isFinite(raw[key]) && raw[key] > 0) out[key] = raw[key];
+  }
+  out.completed = raw.completed === true;
+  out.dismissed = raw.dismissed === true;
+  return out;
+}
+
+const PROFILE_TIPS = {
+  going_out: ['יציאות', 'Going out'], fuel: ['דלק ורכב', 'Fuel & car'], clothes: ['בגדים', 'Clothes'],
+  big_trip: ['חיסכון לטיול הגדול', 'Saving for the big trip'], food_out: ['אוכל בחוץ ומשלוחים', 'Eating out & delivery'],
+  emergency: ['קרן חירום', 'Emergency fund'], housing: ['משכנתא / שכר דירה', 'Mortgage / rent'], groceries: ['קניות לבית', 'Household shopping'],
+  long_term: ['חיסכון לטווח ארוך', 'Long-term saving'], balance: ['שמירה על היתרה', 'Protecting your balance'],
+  leisure: ['פנאי', 'Leisure'], health: ['בריאות', 'Health'], activities: ['חוגים לילדים', "Kids' activities"],
+  family: ['קניות משפחתיות', 'Family shopping'], couple: ['תקציב זוגי משותף', 'Shared couple budget']
+};
+const STAGE_TIPS = {
+  '16-20': ['going_out', 'fuel', 'clothes', 'big_trip'],
+  '21-28': ['going_out', 'food_out', 'emergency'],
+  '29-45': ['housing', 'groceries', 'emergency'],
+  '46-60': ['housing', 'long_term', 'leisure'],
+  '60+': ['balance', 'leisure', 'health']
+};
+const CONTEXT_TIPS = { couple: ['couple'], kids: ['activities', 'family'], mortgage_rent: ['housing'], car: ['fuel'] };
+
+// המלצות להצגה בלבד; לא נוגעות בקטגוריות. בלי שאלון שהושלם אין המלצות
+function profileTips(raw) {
+  const p = normalizeProfile(raw);
+  if (!p || !p.completed) return [];
+  const ids = [...(STAGE_TIPS[p.lifeStage] || []), ...p.context.flatMap(c => CONTEXT_TIPS[c] || [])];
+  return [...new Set(ids)].map(id => ({ id, he: PROFILE_TIPS[id][0], en: PROFILE_TIPS[id][1] }));
+}
+/* ---------- מנוע פרופיל: סוף ---------- */
+
+/* ---------- מנוע תובנות: התחלה (פונקציות טהורות) ---------- */
+// income ו-fixed באגורות
+function freeMoney(income, fixed) {
+  const free = income - fixed;
+  return { free, noFixed: fixed <= 0, state: income <= 0 ? 'noIncome' : free < 0 ? 'negative' : 'ok' };
+}
+
+// שמות הקטגוריות שמתאימות לכל leak: ברירות המחדל, ושמות מקובלים לקטגוריה שהמשתמש הוסיף
+const LEAK_CATEGORIES = {
+  going_out: ['פנאי', 'יציאות', 'בילויים'],
+  food_out: ['מזון ומשלוחים', 'אוכל בחוץ'],
+  clothes: ['קניות', 'בגדים', 'ביגוד', 'ביגוד והנעלה'],
+  fuel_car: ['רכב ודלק'],
+  kids_activities: ['חוגים', 'חוגים לילדים']
+};
+
+// שלוש הקטגוריות הגדולות מול החודש הקודם. kind: up, down, same, new, none (אין נתונים להשוואה)
+function topChanges(current, previous, hasPrevious, leaks = []) {
+  return [...current].filter(([, amount]) => amount > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([category, amount]) => {
+    const before = previous.get(category) || 0;
+    const pct = before > 0 ? Math.round((amount - before) / before * 100) : 0;
+    const kind = !hasPrevious ? 'none' : before <= 0 ? 'new' : pct > 0 ? 'up' : pct < 0 ? 'down' : 'same';
+    const focus = leaks.some(leak => (LEAK_CATEGORIES[leak] || []).includes(category));
+    return { category, amount, kind, pct: Math.abs(pct), focus };
+  });
+}
+
+const BACKUP_DAYS = 14;
+// תאריך חסר או לא חוקי נחשב כאילו לא בוצע גיבוי
+function backupDue(last, now, hasTransactions) {
+  if (!hasTransactions) return false;
+  const at = typeof last === 'string' ? Date.parse(last) : NaN;
+  return !Number.isFinite(at) || now - at >= BACKUP_DAYS * 86400000;
+}
+/* ---------- מנוע תובנות: סוף ---------- */
+
+/* ---------- מנוע צ'ק-אין: התחלה (פונקציות טהורות) ---------- */
+const CHECKIN_DAYS = [4, 7, 14];
+const checkinDays = days => CHECKIN_DAYS.includes(days) ? days : 7;
+
+// ימים לוחיים (לפי התאריך המקומי); תאריך חסר, לא חוקי או עתידי נחשב "הגיע הזמן"
+function checkinDue(lastAt, now, days) {
+  const last = new Date(typeof lastAt === 'string' ? lastAt : NaN);
+  const current = new Date(now);
+  if (!Number.isFinite(last.getTime()) || last > current) return true;
+  const day = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+  return day(current) - day(last) >= checkinDays(days);
+}
+
+// היעד בשקלים, כמו התנועות
+function monthlyTarget(goalTarget, goalMonths) {
+  if (!(Number.isFinite(goalTarget) && goalTarget > 0 && Number.isFinite(goalMonths) && goalMonths > 0)) return null;
+  return Math.ceil(goalTarget / goalMonths);
+}
+
+const CHECKIN_STAGES = {
+  '16-20': ['כיף שאתם מתחילים מוקדם, הרגלים קטנים עכשיו שווים הרבה בהמשך.', "Great that you're starting early: small habits now go a long way."],
+  '21-28': ['אתם בונים עכשיו את הבסיס הכלכלי שלכם, וכל בדיקה כזו מחזקת אותו.', "You're building your financial foundation, and every check-in makes it stronger."],
+  '29-45': ['בתקופה עמוסה כזו, כמה דקות על הכסף עושות סדר ושקט.', 'In a busy season of life, a few minutes with your money brings order and calm.'],
+  '46-60': ['זה זמן טוב לשמור על היתרה, לעשות עוד צעד לסגירת התחייבויות ולפנות מקום גם לפנאי, בראש שקט.', 'A good time to protect your balance, take another step toward clearing commitments and make room for leisure, with peace of mind.'],
+  '60+': ['שמירה על היתרה היא שקט נפשי: צעד קטן לסגירת התחייבויות, ומקום גם לפנאי שמגיע לכם.', "Protecting your balance brings peace of mind: a small step toward clearing commitments, and room for the leisure you've earned."]
+};
+const CHECKIN_GOALS = {
+  big_trip: ['חלום הטיול הגדול מתקרב עם כל שקל שנשאר בצד.', 'Your big trip gets closer with every shekel you set aside.'],
+  emergency: ['קרן חירום היא הכרית שמאפשרת לישון טוב, וגם הפקדה קטנה נחשבת.', 'An emergency fund is the cushion that lets you sleep well, and small deposits count.'],
+  debt_mortgage: ['כל תשלום שיורד מהחוב או מהמשכנתא הוא עוד קצת אוויר לנשימה.', 'Every payment off your debt or mortgage gives you a bit more breathing room.'],
+  home_car: ['הבית או הרכב שאתם מכוונים אליהם נבנים בצעדים עקביים.', "The home or car you're aiming for is built with steady steps."],
+  vacation: ['חופשה שמחכה לכם שווה את התכנון, בלי חובות כשחוזרים.', 'The vacation ahead is worth planning for, with no debt waiting when you return.'],
+  monthly_balance: ['המטרה היא לסיים את החודש באיזון, ומעקב קצר עושה את ההבדל.', 'The goal is to end the month balanced, and a quick look makes the difference.']
+};
+const CHECKIN_FAMILY = ['יציבות משפחתית נבנית לאט: משכנתא, חוגים והוצאות הבית נראים פחות מלחיצים כשיודעים מה צפוי. אתם בדרך טובה.',
+  "Family stability is built gradually: mortgage, kids' classes and household costs feel lighter when you know what's coming. You're doing well."];
+const CHECKIN_IMPULSE = ['טיפ קטן: לפני יציאה, תדלוק מיותר או קניית בגדים, חכו יום ובדקו אם זה שווה יותר מהטיול.',
+  'Quick tip: before a night out, an extra drive or new clothes, wait a day and ask if it beats the trip.'];
+const CHECKIN_LEAKS = {
+  going_out: ['ביציאות, כדאי לקבוע מראש תקרה לשבוע.', 'For going out, set a weekly cap in advance.'],
+  food_out: ['באוכל בחוץ, ארוחה אחת בבית במקום משלוח כבר עוזרת.', 'For eating out, swapping one delivery for a home meal already helps.'],
+  clothes: ['בקניית בגדים, חכו יום לפני שמשלמים.', 'For clothes, wait a day before paying.'],
+  fuel_car: ['בדלק וברכב, איחוד נסיעות חוסך בלי להרגיש.', 'For fuel and car, combining trips saves without much effort.'],
+  kids_activities: ['בחוגים, שווה לבדוק מה הילדים באמת אוהבים ומנצלים.', "For kids' activities, check which ones the children really enjoy and attend."]
+};
+
+// stats: הכנסה והוצאה של החודש הקלנדרי הנוכחי
+function checkinMessage(profile, stats) {
+  const p = profile && typeof profile === 'object' ? profile : {};
+  const stage = Object.hasOwn(CHECKIN_STAGES, p.lifeStage) ? p.lifeStage : '';
+  const goal = Object.hasOwn(CHECKIN_GOALS, p.goalType) ? p.goalType : '';
+  const leaks = Array.isArray(p.leaks) ? p.leaks : [];
+  const personalize = (!stage && !goal) || (p.dismissed === true && p.completed !== true);
+  const parts = [];
+  const monthly = personalize ? null : monthlyTarget(p.goalTarget, p.goalMonths);
+  if (personalize) {
+    parts.push(['היי, זה זמן טוב להציץ בהוצאות ולראות איפה אתם עומדים.', 'Hi, a good moment to look at your spending and see where you stand.']);
+  } else {
+    const family = stage === '29-45' && ((Array.isArray(p.context) && p.context.includes('kids')) || goal === 'debt_mortgage');
+    if (family) parts.push(CHECKIN_FAMILY);
+    else if (stage) parts.push(CHECKIN_STAGES[stage]);
+    if (goal) parts.push(CHECKIN_GOALS[goal]);
+    if (monthly !== null) {
+      const sum = '₪' + monthly.toLocaleString('en-US');
+      parts.push([`כדי להגיע ליעד בזמן, כדאי לשים בצד כ-${sum} בחודש.`, `To reach your goal on time, set aside about ${sum} a month.`]);
+    }
+    const impulse = goal === 'big_trip' && (stage === '16-20' || stage === '21-28');
+    const leak = leaks.find(x => Object.hasOwn(CHECKIN_LEAKS, x));
+    if (impulse) parts.push(CHECKIN_IMPULSE);
+    else if (leak) parts.push(CHECKIN_LEAKS[leak]);
+  }
+  const income = stats?.income > 0 ? stats.income : 0;
+  const expense = stats?.expense > 0 ? stats.expense : 0;
+  if (income || expense) {
+    const balance = Math.round((income - expense) * 100) / 100;
+    if (!income) parts.push(['החודש נרשמו הוצאות ועדיין לא הכנסה, אז שווה לעקוב.', 'This month has expenses but no income yet, so keep an eye on it.']);
+    else if (balance < 0) parts.push(['החודש ההוצאות עברו את ההכנסות. זה קורה, ובדיקה קצרה תעזור לאזן.', 'Spending is above income this month. It happens, and a quick review will help you rebalance.']);
+    else if (monthly !== null && balance >= monthly) parts.push(['והחודש היתרה עומדת בקצב של היעד. כל הכבוד!', "This month your balance is on pace for the goal. Well done!"]);
+    else if (monthly !== null) parts.push(['החודש היתרה עדיין מתחת לקצב של היעד, ואפשר לצמצם קצת.', "This month your balance is still below the goal's pace; a small trim can help."]);
+    else if (balance > 0) parts.push(['החודש היתרה חיובית, יפה מאוד.', 'Your balance is positive this month, nicely done.']);
+    else parts.push(['החודש ההכנסות וההוצאות מאוזנות.', 'Income and spending are even this month.']);
+  }
+  return { he: parts.map(x => x[0]).join(' '), en: parts.map(x => x[1]).join(' '), personalize };
+}
+
+const icsEscape = text => text.replace(/[\\;,]/g, '\\$&').replace(/\r\n|\r|\n/g, '\\n');
+// שורה עד 75 בתים ב-UTF-8, כולל הרווח בתחילת שורת ההמשך
+function icsFold(line) {
+  let out = '', size = 0;
+  for (const ch of line) {
+    const code = ch.codePointAt(0);
+    const bytes = code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
+    if (size + bytes > 75) { out += '\r\n '; size = 1; }
+    out += ch;
+    size += bytes;
+  }
+  return out;
+}
+
+const CHECKIN_TAILS = {
+  big_trip: ['עוד צעד לטיול הגדול!', 'one more step to the big trip!'],
+  emergency: ['עוד צעד לקרן החירום!', 'one more step for the emergency fund!'],
+  debt_mortgage: ['עוד צעד לסגירת החוב!', 'one more step to clearing the debt!'],
+  home_car: ['עוד צעד לבית או לרכב!', 'one more step to the home or car!'],
+  vacation: ['עוד צעד לחופשה!', 'one more step to the vacation!'],
+  monthly_balance: ['עוד צעד לחודש מאוזן!', 'one more step to a balanced month!']
+};
+
+// לא מקבלת סכומים או תנועות: היומן עשוי להסתנכרן לענן
+function buildCheckinIcs({ days, goalType, lang, now = new Date() }) {
+  const every = checkinDays(days), i = lang === 'en' ? 1 : 0;
+  const lead = {
+    4: ['הגיע הזמן לבדוק הוצאות', 'Time to check your spending'],
+    7: ['הגיע הזמן השבועי לבדוק הוצאות', 'Time for your weekly spending check'],
+    14: ['הגיע הזמן הדו-שבועי לבדוק הוצאות', 'Time for your biweekly spending check']
+  }[every][i];
+  const title = Object.hasOwn(CHECKIN_TAILS, goalType) ? `${lead} — ${CHECKIN_TAILS[goalType][i]}` : lead;
+  const about = ['כמה דקות לעבור על ההוצאות באפליקציה "הכסף שלי".', 'A few minutes to review your spending in the "My Money" app.'][i];
+  const pad = n => String(n).padStart(2, '0');
+  const start = new Date(now);
+  start.setHours(19, 0, 0, 0);
+  if (start <= now) start.setDate(start.getDate() + 1);
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//my-money//checkin//HE', 'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    'UID:checkin@my-money',
+    'DTSTAMP:' + now.toISOString().replace(/[-:]|\.\d{3}/g, ''),
+    `DTSTART:${start.getFullYear()}${pad(start.getMonth() + 1)}${pad(start.getDate())}T190000`,
+    'DURATION:PT15M',
+    'RRULE:' + { 4: 'FREQ=DAILY;INTERVAL=4', 7: 'FREQ=WEEKLY', 14: 'FREQ=WEEKLY;INTERVAL=2' }[every],
+    'SUMMARY:' + icsEscape(title),
+    'DESCRIPTION:' + icsEscape(about),
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEscape(title), 'TRIGGER:PT0M', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR', ''
+  ].map(icsFold).join('\r\n');
+}
+/* ---------- מנוע צ'ק-אין: סוף ---------- */
+
 function normalizeSettings(raw) {
   const s = isPlainObject(raw) ? raw : {};
   const goal = s.monthlySavingsGoal;
   const fund = s.emergencyFund;
+  const profile = normalizeProfile(s.profile);
   const categories = Array.isArray(s.categories) ? s.categories.filter(c => typeof c === 'string' && c.trim()) : [];
   return {
     monthlySavingsGoal: Number.isFinite(goal) && goal >= 0 ? goal : 0,
@@ -931,11 +1304,14 @@ function normalizeSettings(raw) {
     lastImport: Number.isFinite(s.lastImport) && s.lastImport > 0 ? s.lastImport : 0,
     splash: s.splash !== false,
     cashflow: normalizeCashflowConfig(s.cashflow),
+    limits: normalizeLimits(s.limits),
     ...normalizeTaxonomy(s),
     household: normalizeHousehold(s.household),
     accounts: validList(s.accounts, normalizeAccount),
     budgetRules: validList(s.budgetRules, normalizeBudgetRule),
-    members: validList(s.members, normalizeHouseholdMember)
+    members: validList(s.members, normalizeHouseholdMember),
+    ...(profile && { profile }),
+    ...(typeof s.lastCheckinAt === 'string' && Number.isFinite(Date.parse(s.lastCheckinAt)) && { lastCheckinAt: s.lastCheckinAt })
   };
 }
 
@@ -1120,6 +1496,32 @@ async function saveCash(category) {
   } finally { savingCash = false; }
 }
 
+/* ---------- הזנה מהירה: סכום ותיאור, נשמר כמזומן של היום ---------- */
+
+let savingQuick = false;
+async function saveQuick() {
+  if (!settings || savingQuick) return;   // הקשה כפולה לא יוצרת שתי תנועות
+  const amount = Math.round(Number($('quickAmount').value) * 100) / 100;
+  if (!(amount > 0)) {
+    $('quickHint').textContent = tr('יש להזין סכום חיובי', 'Enter a positive amount');
+    return $('quickAmount').focus();
+  }
+  savingQuick = true;
+  try {
+    const title = $('quickTitle').value.trim();
+    const item = { date: new Date().toLocaleDateString('en-CA'), title: title || tr('מזומן', 'Cash'),
+      amount: -amount, category: 'אחר', accountType: 'cash', accountId: 'cash' };
+    await saveTransaction(title ? applyRules(item, settings.rules) : item);
+    $('quickAmount').value = $('quickTitle').value = '';
+    await AccountRepository.update('cash', { lastSync: Date.now() });
+    month = currentMonth();
+    await render();
+    $('quickHint').textContent = tr(`נשמר: ${money.format(amount)}`, `Saved: ${money.format(amount)}`);
+  } catch (e) {
+    $('quickHint').textContent = tr('השמירה נכשלה: ', 'Saving failed: ') + e.message;
+  } finally { savingQuick = false; }
+}
+
 /* ---------- ממשק ---------- */
 
 const $ = id => document.getElementById(id);
@@ -1276,7 +1678,47 @@ function paintSplash() {
   }
 }
 
+function renderFree() {
+  const r = cashflowResult(month);
+  const f = freeMoney(r.income, r.fixed);
+  $('freeCard').classList.toggle('negative', f.state === 'negative');
+  $('freeAmount').textContent = f.state === 'noIncome' ? '' : shekels(f.free);
+  const note = f.state === 'noIncome' ? tr('עוד אין הכנסות לחודש הזה. כשתירשם הכנסה, נחשב כאן כמה פנוי.', "No income for this month yet. Once it's recorded, you'll see what's free here.") :
+    f.state === 'negative' ? tr('ההתחייבויות החודש גבוהות מההכנסות. זה קורה, ושווה לעבור עליהן בנחת.', "This month's commitments are higher than income. It happens; take a calm look at them.") : '';
+  const hint = f.noFixed ? tr('לא סומנו הוצאות קבועות. סמנו תנועה כ"הוצאה קבועה" לחישוב מדויק יותר.', 'No fixed expenses yet. Mark a transaction as "Fixed expense" for a more accurate figure.') : '';
+  $('freeNote').textContent = [note, hint].filter(Boolean).join(' ');
+}
+
+function renderLeaks(t) {
+  const previous = shiftMonth(month, -1);
+  const rows = topChanges(t.byCategory, totals(previous).byCategory, hasData(previous), settings.profile?.leaks);
+  $('leakCard').hidden = !rows.length;
+  $('leakSubtitle').textContent = tr('3 הקטגוריות הגדולות, מול החודש הקודם', 'Top 3 categories vs. last month') + (month === currentMonth() ? tr(' (עד כה)', ' (so far)') : '');
+  $('leakList').replaceChildren(...rows.map(row => {
+    const li = el('li');
+    const name = el('strong', categoryLabel(row.category));
+    if (row.focus) name.append(el('span', tr('נקודת מיקוד שלך', 'Your focus point'), 'tag'));
+    const change = row.kind === 'up' ? `↑ ${row.pct}%` : row.kind === 'down' ? `↓ ${row.pct}%` : row.kind === 'new' ? tr('חדש החודש', 'New this month') :
+      row.kind === 'same' ? tr('ללא שינוי', 'No change') : tr('אין נתונים להשוואה', 'Nothing to compare');
+    li.append(name, el('b', whole.format(row.amount), 'red'), el('small', change, 'muted'));
+    return li;
+  }));
+}
+
+const BACKUP_KEY = 'lastBackupAt';
+let backupDismissed = false;
+
+function renderBackup() {
+  let last = null;
+  try { last = localStorage.getItem(BACKUP_KEY); } catch {}
+  $('backupBanner').hidden = backupDismissed || !backupDue(last, Date.now(), allItems.length > 0);
+  $('backupText').textContent = Number.isFinite(Date.parse(last)) ?
+    tr('עברו שבועיים ויותר מאז הגיבוי האחרון. הנתונים נשמרים רק במכשיר הזה.', "It's been two weeks or more since your last backup. Your data is only on this device.") :
+    tr('עוד לא בוצע גיבוי. הנתונים נשמרים רק במכשיר הזה.', 'No backup yet. Your data is only on this device.');
+}
+
 function renderOverview() {
+  renderBackup();
   $('emptyState').hidden = allItems.length > 0;
   $('dashboard').hidden = !allItems.length;
   if (!allItems.length) return;
@@ -1296,8 +1738,12 @@ function renderOverview() {
   $('net').className = net < 0 ? 'red' : 'green';
   renderBudget();
   renderCheer(month);
+  renderFree();
+  renderLeaks(t);
   renderTop(t);
   renderRecent();
+  renderFrames();
+  renderDaily();
   renderSync();
 
   const slices = [...t.byCategory].sort((a, b) => b[1] - a[1]);
@@ -1383,6 +1829,50 @@ async function editBudget(category) {
   if (!Number.isFinite(limit) || limit < 0) return setStatus(tr('יש להזין סכום חיובי', 'Enter a positive amount'));
   await accountAction(() => updateSettings(s => ({ ...s, budgetRules: [...s.budgetRules.filter(r => r.category !== category),
     ...(limit ? [{ id: category, category, monthlyLimit: limit }] : [])] })));
+}
+
+function renderFrames() {
+  const today = new Date().toLocaleDateString('en-CA');
+  for (const box of document.querySelectorAll('.frame')) {
+    const period = box.dataset.period, limit = settings.limits[period];
+    const spent = periodSpent(allItems, period, today, month);
+    const status = limitStatus(spent, limit);
+    const input = box.querySelector('input'), badge = box.querySelector('.badge');
+    if (input !== document.activeElement) input.value = limit || '';
+    box.querySelector('.used').textContent = status
+      ? tr(`נוצל ${money.format(spent)} מתוך ${money.format(limit)}`, `Spent ${money.format(spent)} of ${money.format(limit)}`)
+      : tr(`נוצל ${money.format(spent)}`, `Spent ${money.format(spent)}`);
+    badge.className = 'badge ' + (status ? status.level : '');
+    badge.textContent = !status ? tr('לא הוגדר יעד', 'No limit set')
+      : status.level === 'over' ? tr(`חריגה ב-${money.format(-status.left)}`, `Over by ${money.format(-status.left)}`)
+      : tr(`נשאר ${money.format(status.left)}`, `${money.format(status.left)} left`);
+    box.querySelector('.progress').hidden = !status;
+    const bar = box.querySelector('.progress div');
+    bar.className = status ? status.level : '';
+    bar.style.width = status ? Math.min(100, status.pct) + '%' : '0';
+  }
+}
+
+function renderDaily() {
+  const limit = settings.limits.day;
+  const days = dailyTotals(allItems.filter(x => x.date.startsWith(month)));
+  if (!days.length) return $('dailyList').replaceChildren(el('p', tr('אין הוצאות בחודש הזה.', 'No spending this month.'), 'muted'));
+  $('dailyList').replaceChildren(...days.map(({ date, total }) => {
+    const status = limitStatus(total, limit);
+    const box = el('div', '', 'budget'), head = el('div', '', 'head');
+    const note = !status ? money.format(total) :
+      status.level === 'over' ? tr(`${money.format(total)} · חריגה של ${money.format(-status.left)}`, `${money.format(total)} · over by ${money.format(-status.left)}`) :
+      tr(`${money.format(total)} מתוך ${money.format(limit)}`, `${money.format(total)} of ${money.format(limit)}`);
+    head.append(el('strong', dayLabel(date)), el('span', note));
+    box.append(head);
+    if (status) {
+      const track = el('div', '', 'progress'), bar = el('div', '', status.level);
+      bar.style.width = Math.min(100, status.pct) + '%';
+      track.append(bar);
+      box.append(track);
+    }
+    return box;
+  }));
 }
 
 function renderRecent() {
@@ -1503,7 +1993,7 @@ async function render() {
   $('fFrom').setAttribute('aria-label', tr('מתאריך', 'From date'));
   $('fTo').setAttribute('aria-label', tr('עד תאריך', 'To date'));
   $('manageCategories').textContent = tr('קטגוריות וכללים', 'Categories & rules');
-  const ok = [renderOverview, renderSafe, renderHousehold, renderList, renderSuspects, renderBulk, renderGoals, renderReminder, renderAccounts, paintSplash].map(guard).every(Boolean);
+  const ok = [renderCheckin, renderOverview, renderSafe, renderHousehold, renderList, renderSuspects, renderBulk, renderGoals, renderReminder, renderAccounts, renderProfile, paintSplash].map(guard).every(Boolean);
   $('splashToggle').checked = settings.splash;
   mirrorSplash(settings.splash);
   if (ok) showState('ready');
@@ -1567,18 +2057,89 @@ $('saveGoal').addEventListener('click', async () => {
 
 /* ---------- גיבוי ---------- */
 
-$('exportBtn').addEventListener('click', async () => {
+// הצפנת הגיבוי: AES-GCM עם מפתח שנגזר מהסיסמה. הסיסמה לא נשמרת בשום מקום
+const BACKUP_ITERATIONS = 600000;
+const MIN_PASSWORD = 8;
+
+function toBase64(bytes) {
+  let text = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(text);
+}
+const fromBase64 = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
+
+async function backupKey(password, salt) {
+  if (!crypto.subtle) throw new Error(tr('הדפדפן הזה לא תומך בהצפנה', "This browser doesn't support encryption"));
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: BACKUP_ITERATIONS }, base,
+    { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+
+async function encryptBackup(json, password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await backupKey(password, salt);
+  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(json));
+  return JSON.stringify({ app: DB_NAME, encrypted: 1, salt: toBase64(salt), iv: toBase64(iv), data: toBase64(new Uint8Array(data)) });
+}
+
+async function decryptBackup(file, password) {
+  const key = await backupKey(password, fromBase64(file.salt));
+  try {
+    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromBase64(file.iv) }, key, fromBase64(file.data)));
+  } catch { throw new Error(tr('סיסמה שגויה או קובץ פגום', "Wrong password or damaged file")); }
+}
+
+// מחזיר את הסיסמה, מחרוזת ריקה (ייצוא בלי הצפנה) או null בביטול
+function askPassword(exporting) {
+  const dialog = $('password'), input = $('passwordInput'), again = $('passwordAgain');
+  $('passwordTitle').textContent = exporting ? tr('סיסמה לגיבוי', "Backup password") : tr('הגיבוי מוצפן', "This backup is encrypted");
+  $('passwordHint').textContent = exporting ?
+    tr(`לפחות ${MIN_PASSWORD} תווים. בלי הסיסמה אי אפשר לשחזר את הגיבוי. השאירו ריק לקובץ לא מוצפן.`, `At least ${MIN_PASSWORD} characters. Without the password the backup can't be restored. Leave empty for an unencrypted file.`) : '';
+  $('passwordLabel').textContent = tr('סיסמה', "Password");
+  $('passwordAgainLabel').textContent = tr('אותה סיסמה שוב', "Same password again");
+  $('passwordOk').textContent = exporting ? tr('ייצוא', "Export") : tr('פתיחה', "Open");
+  $('passwordCancel').textContent = tr('ביטול', "Cancel");
+  $('passwordAgainRow').hidden = !exporting;
+  $('passwordError').textContent = input.value = again.value = '';
+  dialog.returnValue = '';
+  return new Promise(resolve => {
+    $('passwordOk').onclick = event => {
+      if (!exporting || !input.value && !again.value) return;
+      const error = input.value.length < MIN_PASSWORD ? tr('הסיסמה קצרה מדי', "The password is too short") :
+        input.value !== again.value ? tr('הסיסמאות לא זהות', "The passwords don't match") : '';
+      $('passwordError').textContent = error;
+      if (error) event.preventDefault();
+    };
+    $('passwordCancel').onclick = () => dialog.close();
+    dialog.addEventListener('close', () => {
+      resolve(dialog.returnValue === 'ok' ? input.value : null);
+      input.value = again.value = '';
+    }, { once: true });
+    dialog.showModal();
+  });
+}
+
+async function exportBackup() {
   try {
     const transactions = allItems;
-    const json = JSON.stringify({ app: DB_NAME, version: DB_VERSION, exportedAt: new Date().toISOString(), settings, transactions }, null, 2);
+    const password = await askPassword(true);
+    if (password === null) return;
+    if (!password && !confirm(tr('הקובץ לא יהיה מוצפן: כל מי שיקבל אותו יוכל לקרוא את כל התנועות. לייצא בכל זאת?', "The file won't be encrypted: anyone who gets it can read all your transactions. Export anyway?"))) return;
+    let json = JSON.stringify({ app: DB_NAME, version: DB_VERSION, exportedAt: new Date().toISOString(), settings, transactions }, null, 2);
+    if (password) json = await encryptBackup(json, password);
     const name = 'my-money-backup-' + new Date().toLocaleDateString('en-CA') + '.json';
     const file = new File([json], name, { type: 'application/json' });
 
     // באייפון: תפריט השיתוף מאפשר "שמור בקבצים"
+    let shared = false;
     if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file] }); }
-      catch (e) { if (e.name === 'AbortError') return; throw e; }
-    } else {
+      try { await navigator.share({ files: [file] }); shared = true; }
+      catch (e) {
+        if (e.name === 'AbortError') return;
+        if (e.name !== 'NotAllowedError') throw e;   // ההצפנה ארכה מדי ו-Safari חוסם שיתוף: מורידים
+      }
+    }
+    if (!shared) {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(file);
       a.download = name;
@@ -1587,24 +2148,51 @@ $('exportBtn').addEventListener('click', async () => {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 30000);
     }
+    try { localStorage.setItem(BACKUP_KEY, new Date().toISOString()); } catch {}
+    backupDismissed = true;
+    renderBackup();
     setStatus(tr('הגיבוי יוצא', "Backup exported"));
   } catch (e) { setStatus(tr('הייצוא נכשל: ', "Export failed: ") + e.message); }
+}
+$('exportBtn').addEventListener('click', exportBackup);
+$('backupNow').addEventListener('click', async () => {
+  setStatus('');
+  $('backupMsg').textContent = '';
+  await exportBackup();
+  // שורת הסטטוס בתחתית העמוד: מציגים את השגיאה גם ליד הכפתור
+  $('backupMsg').textContent = $('status').textContent;
 });
+$('backupLater').addEventListener('click', () => { backupDismissed = true; renderBackup(); });
 
 $('importBtn').addEventListener('click', () => $('importFile').click());
+
+const MAX_FILE_BYTES = 20 * 1024 * 1024;
+function checkFileSize(file) {
+  if (file.size > MAX_FILE_BYTES) throw new Error(tr('הקובץ גדול מדי. אפשר לבחור קובץ של עד 20MB', "The file is too large. The limit is 20MB"));
+}
 
 $('importFile').addEventListener('change', async e => {
   const file = e.target.files[0];
   e.target.value = '';
   if (!file) return;
   try {
-    const data = JSON.parse(await file.text(), safeReviver);
+    checkFileSize(file);
+    let data = JSON.parse(await file.text(), safeReviver);
+    if (isPlainObject(data) && data.app === DB_NAME && data.encrypted) {
+      const password = await askPassword(false);
+      if (password === null) return;
+      data = JSON.parse(await decryptBackup(data, password), safeReviver);
+    }
     if (!isPlainObject(data) ||data.app !== DB_NAME || !Array.isArray(data.transactions)) throw new Error(tr('זה לא קובץ גיבוי של האפליקציה', "This isn't a backup file of this app"));
     // בודקים את כל הקובץ לפני שנוגעים בנתונים הקיימים
     const items = data.transactions.map(normalizeTransaction);
     const settings = normalizeSettings(data.settings);
     if (new Set(items.map(x => x.id)).size !== items.length) throw new Error(tr('יש מזהים כפולים בקובץ', "The file has duplicate IDs"));
     if (!confirm(tr(`הייבוא יחליף את כל הנתונים הקיימים ב-${items.length} תנועות מהגיבוי. להמשיך?`, `Import replaces all existing data with ${items.length} transactions from the backup. Continue?`))) return;
+    if (!settings.profile) {
+      const { profile } = await getSettings();
+      if (profile) settings.profile = profile;
+    }
     await run(['transactions', 'settings'], 'readwrite', t => {
       const store = t.objectStore('transactions');
       store.clear();
@@ -1903,6 +2491,7 @@ $('sheetFile').addEventListener('change', async e => {
   showResult('');
   $('importSteps').hidden = true;
   try {
+    checkFileSize(file);
     sheets = readSheets(await file.arrayBuffer(), file.name);
     if (!sheets.length) throw new Error(tr('הקובץ ריק', "The file is empty"));
     $('sheetSelect').replaceChildren(...sheets.map((s, i) => new Option(s.name, i)));
@@ -2092,15 +2681,10 @@ function renderGoals() {
     listItem(tx(c.category), `${whole.format(c.previous)} ← ${whole.format(c.current)}`, `+${whole.format(c.diff)} (${percentChange(c)})`)));
 
   $('summaryText').hidden = true;
+  $('copySummary').textContent = tr('העתק סיכום לניתוח ב-Claude', "Copy summary for Claude");
 }
 
-// מסיר פרטים מזהים מתיאור תנועה לפני שהוא יוצא מהאפליקציה
-function anonymize(title) {
-  const t = normalizeText(title);
-  if (/(?<![a-zא-ת])[והבלמ]?(ביט|bit|פייבוקס|paybox|העברה|העברת|שיק|צק|המחאה)(?![a-zא-ת])/.test(t)) return tr('העברה או תשלום אישי', "Transfer or personal payment");
-  return title.replace(/\S+@\S+/g, '').replace(/\d[\d\-*\/.]{2,}\d/g, '').replace(/\s+/g, ' ').trim() || tr('ללא תיאור', "No description");
-}
-
+// תיאורי תנועות לא יוצאים מהאפליקציה: אי אפשר לסנן מהם שמות בצורה אמינה. רק קטגוריה וסכום
 function buildSummary(month = goalMonth()) {
   const t = totals(month);
   const n = value => whole.format(value).replace(/[\u200e\u200f]/g, '');
@@ -2122,10 +2706,10 @@ function buildSummary(month = goalMonth()) {
       .map(c => `- ${tx(c.category)}: ${n(c.current)} | ${n(c.previous)}`),
     '',
     tr('מנויים וחיובים חוזרים:', "Subscriptions and recurring charges:"),
-    ...(recurring.length ? recurring.map(r => tr(`- ${anonymize(r.title)}: ${n(r.amount)} (כ-${n(r.yearly)} בשנה)`, `- ${anonymize(r.title)}: ${n(r.amount)} (about ${n(r.yearly)} a year)`)) : [tr('- לא זוהו', "- none found")]),
+    ...(recurring.length ? recurring.map(r => tr(`- ${tx(r.category)}: ${n(r.amount)} (כ-${n(r.yearly)} בשנה)`, `- ${tx(r.category)}: ${n(r.amount)} (about ${n(r.yearly)} a year)`)) : [tr('- לא זוהו', "- none found")]),
     '',
     tr('10 ההוצאות השוטפות הגדולות בחודש:', "10 largest running expenses this month:"),
-    ...(top.length ? top.map((x, i) => `${i + 1}. ${anonymize(x.title)} (${tx(x.category)}): ${n(-x.amount)}`) : [tr('- אין', "- none")])
+    ...(top.length ? top.map((x, i) => `${i + 1}. ${tx(x.category)}: ${n(-x.amount)}`) : [tr('- אין', "- none")])
   ].join('\n');
 }
 
@@ -2166,22 +2750,45 @@ $('splashToggle').addEventListener('change', async () => {
 
 $('goalMonth').addEventListener('change', () => { pickedGoalMonth = $('goalMonth').value; renderGoals(); });
 
+// לחיצה ראשונה מציגה את הטקסט לעריכה, לחיצה שנייה מעתיקה את מה שמוצג
 $('copySummary').addEventListener('click', async () => {
-  const text = buildSummary();
-  $('summaryText').value = text;
-  $('summaryText').hidden = false;
-  $('copyInfo').textContent = await copyText(text) ?
-    tr('הסיכום הועתק. עברו על הטקסט לפני שמדביקים אותו.', "Summary copied. Review it before pasting.") : tr('ההעתקה נכשלה. סמנו את הטקסט והעתיקו ידנית.', "Copy failed. Select the text and copy it manually.");
+  const area = $('summaryText');
+  if (area.hidden) {
+    area.value = buildSummary();
+    area.readOnly = false;
+    area.hidden = false;
+    $('copySummary').textContent = tr('בדקתי, העתק', "Reviewed, copy");
+    return;
+  }
+  $('copyInfo').textContent = await copyText(area.value) ?
+    tr('הסיכום הועתק.', "Summary copied.") : tr('ההעתקה נכשלה. סמנו את הטקסט והעתיקו ידנית.', "Copy failed. Select the text and copy it manually.");
 });
 
 $('clearData').addEventListener('click', async () => {
-  if (!confirm(tr('למחוק את כל התנועות? יעד החיסכון והקטגוריות יישארו. אי אפשר לבטל, ומומלץ לייצא קודם גיבוי.', "Delete all transactions? The savings goal and categories stay. This can't be undone; export a backup first."))) return;
+  if (!confirm(tr('למחוק את כל התנועות? ההגדרות (יעד, קטגוריות, חשבונות, קרן חירום, משק בית וכללי סיווג) יישארו. אי אפשר לבטל, ומומלץ לייצא קודם גיבוי.', "Delete all transactions? Settings (goal, categories, accounts, emergency fund, household and rules) stay. This can't be undone; export a backup first."))) return;
   try {
     await run('transactions', 'readwrite', t => t.objectStore('transactions').clear());
     await AccountRepository.resetSync();
     await updateSettings(s => ({ ...s, dismissed: [], ignoredHashes: [] }));
+    $('chatLog').replaceChildren();
     await render();
     setStatus(tr('כל התנועות נמחקו', "All transactions deleted"));
+  } catch (e) { setStatus(tr('המחיקה נכשלה: ', "Deletion failed: ") + e.message); }
+});
+
+$('wipeAll').addEventListener('click', async () => {
+  if (!confirm(tr('למחוק את כל הנתונים וההגדרות מהמכשיר הזה? תנועות, חשבונות, יעדים, משק בית וכללי סיווג. אי אפשר לבטל, ומומלץ לייצא קודם גיבוי.', "Delete all data and settings from this device? Transactions, accounts, goals, household and rules. This can't be undone; export a backup first."))) return;
+  try {
+    db.close();
+    await new Promise((resolve, reject) => {
+      const req = indexedDB.deleteDatabase(DB_NAME);
+      req.onsuccess = resolve;
+      req.onerror = () => reject(req.error);
+      req.onblocked = () => setStatus(tr('סגרו חלונות נוספים של האפליקציה', "Close other windows of the app"));
+    });
+    localStorage.removeItem(SPLASH_KEY);
+    localStorage.removeItem(LANG_KEY);
+    location.reload();
   } catch (e) { setStatus(tr('המחיקה נכשלה: ', "Deletion failed: ") + e.message); }
 });
 
@@ -2407,11 +3014,56 @@ function safeToSpend({ transactions, month, config, isIncome }) {
 }
 /* ---------- מנוע תזרים: סוף ---------- */
 
+/* ---------- מנוע הוצאות: התחלה (פונקציות טהורות, ללא DOM וללא אחסון) ---------- */
+
+function normalizeLimits(raw) {
+  const l = raw !== null && typeof raw === 'object' ? raw : {};
+  return Object.fromEntries(['day', 'week', 'twoWeeks', 'month'].map(k => [k, Number.isFinite(l[k]) && l[k] >= 0 ? l[k] : 0]));
+}
+
+// סכום ההוצאות לכל יום שהיו בו, מהחדש לישן. בלי קבועות וחד-פעמיות; זיכויים לא מקזזים
+function dailyTotals(items) {
+  const days = new Map();
+  for (const x of items) {
+    if (x.amount >= 0 || x.isFixed || x.isOneTime) continue;
+    days.set(x.date, (days.get(x.date) || 0) + Math.round(-x.amount * 100));
+  }
+  return [...days].sort(([a], [b]) => b.localeCompare(a)).map(([date, agorot]) => ({ date, total: agorot / 100 }));
+}
+
+// טווח תאריכים כולל שני הקצוות. החשבון ב-UTC, כדי ששעון קיץ לא יזיז יום
+function periodRange(period, today) {
+  const [y, m, d] = today.split('-').map(Number);
+  const iso = (month, day) => new Date(Date.UTC(y, month, day)).toISOString().slice(0, 10);
+  const weekStart = d - new Date(Date.UTC(y, m - 1, d)).getUTCDay();   // ראשון
+  if (period === 'day') return { from: today, to: today };
+  if (period === 'week') return { from: iso(m - 1, weekStart), to: iso(m - 1, weekStart + 6) };
+  if (period === 'twoWeeks') return { from: iso(m - 1, d - 13), to: today };
+  if (period === 'month') return { from: iso(m - 1, 1), to: iso(m, 0) };
+  throw new Error('unknown period: ' + period);
+}
+
+// סך ההוצאה בטווח. יום, שבוע ו-14 יום נספרים עד היום; "חודש" הוא החודש הנבחר (YYYY-MM)
+function periodSpent(items, period, today, month) {
+  const { from, to } = periodRange(period, period === 'month' ? month + '-01' : today);
+  const end = period !== 'month' && to > today ? today : to;
+  return dailyTotals(items.filter(x => x.date >= from && x.date <= end))
+    .reduce((sum, day) => sum + Math.round(day.total * 100), 0) / 100;
+}
+
+// null כשאין יעד. ירוק עד 75% כולל, כתום עד 100% כולל, אדום מעל
+function limitStatus(spent, limit) {
+  if (!(limit > 0)) return null;
+  const used = Math.round(spent * 100), max = Math.round(limit * 100);
+  return { pct: used / max * 100, left: (max - used) / 100, level: used > max ? 'over' : used * 4 > max * 3 ? 'warn' : 'ok' };
+}
+/* ---------- מנוע הוצאות: סוף ---------- */
+
 /* ---------- כרטיס "מותר להוציא" ---------- */
 
-function cashflowResult() {
+function cashflowResult(forMonth = currentMonth()) {
   return safeToSpend({
-    transactions: allItems, month: currentMonth(),
+    transactions: allItems, month: forMonth,
     config: { ...settings.cashflow, savingsGoal: settings.monthlySavingsGoal },
     isIncome: category => typeOf(category) === 'income'
   });
@@ -3033,18 +3685,58 @@ function buildIcs({ freq, day, time }, url, now = new Date()) {
 ['remFreq', 'remDay', 'remTime'].forEach(id => $(id).addEventListener('change', saveReminder));
 $('reminderImport').addEventListener('click', () => document.querySelector('nav [data-tab=import]').click());
 // אפליקציה שנשארה פתוחה ברקע: בודקים שוב כשחוזרים אליה
-document.addEventListener('visibilitychange', () => { if (!document.hidden && settings) renderReminder(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && settings) { renderReminder(); renderFrames(); renderCheckin(); } });   // אולי התחלף היום
 
-$('icsBtn').addEventListener('click', () => {
-  const url = location.protocol.startsWith('http') ? location.origin + location.pathname : '';
-  const blob = new Blob([buildIcs(settings.reminder, url)], { type: 'text/calendar;charset=utf-8' });
+function downloadIcs(text, name) {
+  const blob = new Blob([text], { type: 'text/calendar;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'my-money-reminder.ics';
+  a.download = name;
   document.body.append(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+
+$('icsBtn').addEventListener('click', () => {
+  const url = location.protocol.startsWith('http') ? location.origin + location.pathname : '';
+  downloadIcs(buildIcs(settings.reminder, url), 'my-money-reminder.ics');
+});
+
+/* ---------- צ'ק-אין אישי ---------- */
+
+let checkinOpened = false;
+
+function renderCheckin() {
+  const profile = settings.profile;
+  const days = checkinDays(profile?.reminderDays);
+  const show = checkinOpened || checkinDue(settings.lastCheckinAt, new Date(), days);
+  const message = checkinMessage(profile, totals(new Date().toLocaleDateString('en-CA').slice(0, 7)));
+  $('checkinCard').hidden = !show;
+  $('checkinOpen').hidden = show;
+  $('checkinQuiz').hidden = !message.personalize;
+  $('checkinTitle').textContent = tr('צ\'ק-אין אישי', 'Personal check-in');
+  $('checkinText').textContent = tr(message.he, message.en);
+  $('checkinSeen').textContent = tr(`ראיתי, תזכיר לי בעוד ${days} ימים`, `Got it, remind me in ${days} days`);
+  $('checkinIcs').textContent = $('goalsIcs').textContent = tr('הוסף תזכורת קבועה לטלפון', 'Add a recurring reminder to my phone');
+  $('checkinQuiz').textContent = tr('התאם אישית', 'Personalize');
+  $('checkinOpen').textContent = tr('לצ\'ק-אין האישי', 'Open personal check-in');
+}
+
+const downloadCheckin = () => downloadIcs(buildCheckinIcs({
+  days: settings.profile?.reminderDays, goalType: settings.profile?.goalType, lang, now: new Date()
+}), 'my-money-checkin.ics');
+$('checkinIcs').addEventListener('click', downloadCheckin);
+$('goalsIcs').addEventListener('click', downloadCheckin);
+$('checkinQuiz').addEventListener('click', () => openQuiz());
+$('checkinOpen').addEventListener('click', () => { checkinOpened = true; renderCheckin(); });
+$('checkinSeen').addEventListener('click', async () => {
+  try {
+    await updateSettings(s => ({ ...s, lastCheckinAt: new Date().toISOString() }));
+    settings = await getSettings();
+    checkinOpened = false;
+    renderCheckin();
+  } catch (e) { alert(tr('השמירה נכשלה: ', 'Saving failed: ') + e.message); }
 });
 
 /* ---------- יועץ אישי (מקומי בלבד) ---------- */
@@ -3540,7 +4232,7 @@ function answer(question, m) {
 
 // הטקסט ל-Claude: השאלה (בלי אימייל ומספרים מזהים) + הסיכום המסונן הקיים
 function claudePrompt(question, m) {
-  const clean = question.replace(/\S+@\S+/g, '').replace(/\d[\d\-*\/.]{4,}\d/g, '').trim();
+  const clean = question.replace(/\S+@\S+/g, '').replace(/\d(?:[\s\-*\/.]*\d){5,}/g, '').trim();
   return tr(`השאלה שלי: ${clean}\n\n${buildSummary(m)}`, `My question: ${clean}\n\n${buildSummary(m)}`);
 }
 
@@ -3563,13 +4255,17 @@ function ask(question) {
   try { reply = answer(question, m); }
   catch (e) { reply = { text: tr('לא הצלחתי לחשב תשובה: ', "Could not compute an answer: ") + e.message }; }
   const box = addMessage('bot', reply.text);
-  const copy = chatButton(tr('העתק שאלה + סיכום מסונן ל-Claude', "Copy question + filtered summary for Claude"), async () => {
-    const text = claudePrompt(question, m);
-    if (await copyText(text)) { copy.textContent = tr('הועתק ✓', "Copied ✓"); return; }
-    copy.textContent = tr('ההעתקה נכשלה, העתיקו ידנית', "Copy failed, copy manually");
-    if (!box.querySelector('textarea')) {
-      box.append(Object.assign(document.createElement('textarea'), { value: text, readOnly: true }));
+  // לחיצה ראשונה מציגה את הטקסט לעריכה, לחיצה שנייה מעתיקה את מה שמוצג
+  let preview;
+  const copy = chatButton(tr('הצג שאלה + סיכום ל-Claude', "Show question + summary for Claude"), async () => {
+    if (!preview) {
+      preview = Object.assign(document.createElement('textarea'), { value: claudePrompt(question, m) });
+      preview.setAttribute('aria-label', tr('הטקסט שיועתק', "Text to be copied"));
+      copy.before(preview);
+      copy.textContent = tr('בדקתי, העתק', "Reviewed, copy");
+      return;
     }
+    copy.textContent = await copyText(preview.value) ? tr('הועתק ✓', "Copied ✓") : tr('ההעתקה נכשלה, העתיקו ידנית', "Copy failed, copy manually");
   });
   box.append(copy);
   if (reply.next) box.append(chatButton(reply.next, () => ask(reply.next)));
@@ -3631,6 +4327,15 @@ $('langToggle').addEventListener('click', async () => {
 $('importAccount').addEventListener('change', () => { pendingAccount = null; $('newAccountName').hidden = $('importAccount').value !== ''; });
 $('cashOpen').addEventListener('click', openCash);
 $('cashClose').addEventListener('click', () => $('cash').close());
+$('quickForm').addEventListener('submit', e => { e.preventDefault(); saveQuick(); });
+for (const box of document.querySelectorAll('.frame')) box.querySelector('input').addEventListener('change', e => {
+  const value = Number(e.target.value);
+  if (e.target.validity.badInput || !(value >= 0)) {   // קלט לא תקין לא מוחק יעד קיים
+    e.target.value = settings.limits[box.dataset.period] || '';
+    return setStatus(tr('יעד לא תקין, לא נשמר', 'Invalid limit, not saved'));
+  }
+  accountAction(() => updateSettings(s => ({ ...s, limits: { ...s.limits, [box.dataset.period]: value } })));
+});
 $('safeCard').addEventListener('click', () => openSheetView('safe'));
 $('editFlip').addEventListener('click', () => editAction(() => flipSigns('', new Set([editing.id]))));
 $('bulkFlip').addEventListener('click', () => {
@@ -3662,6 +4367,101 @@ for (const [id, scope] of [['bulkShared', 'shared'], ['bulkPersonal', 'personal'
 }
 $('syncStrip').addEventListener('click', () => document.querySelector('nav [data-tab=import]').click());
 $('recentAll').addEventListener('click', () => document.querySelector('nav [data-tab=transactions]').click());
+/* ---------- שאלון היכרות ---------- */
+
+const PROFILE_LABELS = {
+  lifeStage: { '16-20': ['16-20', '16-20'], '21-28': ['21-28', '21-28'], '29-45': ['29-45', '29-45'], '46-60': ['46-60', '46-60'], '60+': ['\u206660+\u2069', '60+'] },
+  context: { single: ['רווק/ה', 'Single'], couple: ['בזוגיות', 'In a couple'], kids: ['עם ילדים', 'With kids'], mortgage_rent: ['משכנתא / שכירות', 'Mortgage / rent'], car: ['יש רכב', 'I have a car'] },
+  goalType: { big_trip: ['טיול גדול', 'Big trip'], emergency: ['קרן חירום', 'Emergency fund'], debt_mortgage: ['סגירת חוב / משכנתא', 'Debt / mortgage'], home_car: ['דירה או רכב', 'Home or car'], vacation: ['חופשה', 'Vacation'], monthly_balance: ['איזון חודשי', 'Monthly balance'] },
+  leaks: { going_out: ['יציאות', 'Going out'], food_out: ['אוכל בחוץ', 'Eating out'], clothes: ['בגדים', 'Clothes'], fuel_car: ['דלק ורכב', 'Fuel & car'], kids_activities: ['חוגים לילדים', "Kids' activities"] },
+  reminderDays: { 4: ['כל 4 ימים', 'Every 4 days'], 7: ['כל שבוע', 'Weekly'], 14: ['כל שבועיים', 'Every 2 weeks'] }
+};
+let quiz = null;
+
+function renderProfile() {
+  const tips = profileTips(settings.profile);
+  $('profileCard').hidden = !tips.length;
+  $('profileTips').replaceChildren(...tips.map(t => Object.assign(document.createElement('span'), { className: 'tag', textContent: tr(t.he, t.en) })));
+}
+
+function drawQuiz() {
+  const { step, data } = quiz;
+  const el = (tag, props) => Object.assign(document.createElement(tag), props);
+  const button = (text, className, onclick) => el('button', { type: 'button', textContent: text, className, onclick });
+  const options = (key, multi) => {
+    const box = el('div', { className: 'quiz-opts' });
+    const picked = v => multi ? data[key].includes(v) : data[key] === v;
+    const buttons = PROFILE_OPTIONS[key].map(v => {
+      const b = button(tr(...PROFILE_LABELS[key][v]), '', () => {
+        if (multi) data[key] = picked(v) ? data[key].filter(x => x !== v) : [...data[key], v];
+        else data[key] = v;
+        buttons.forEach((other, i) => other.setAttribute('aria-pressed', picked(PROFILE_OPTIONS[key][i])));
+      });
+      b.setAttribute('aria-pressed', picked(v));
+      return b;
+    });
+    box.append(...buttons);
+    return box;
+  };
+  const number = (key, text) => {
+    const label = el('label', { textContent: text });
+    label.append(el('input', { type: 'number', inputMode: 'decimal', min: '0', value: data[key] || '', oninput: e => { data[key] = Number(e.target.value); } }));
+    return label;
+  };
+  const [title, ...body] = [
+    () => [tr('באיזה שלב בחיים אתם?', 'What stage of life are you in?'), options('lifeStage')],
+    () => [tr('מה נכון לגביכם? (אפשר כמה)', 'What applies to you? (pick any)'), options('context', true)],
+    () => [tr('מה המטרה העיקרית?', "What's your main goal?"), options('goalType'),
+      number('goalTarget', tr('סכום יעד (לא חובה)', 'Target amount (optional)')), number('goalMonths', tr('בתוך כמה חודשים (לא חובה)', 'Within how many months (optional)'))],
+    () => [tr('איפה הכסף בורח?', 'Where does money leak?'), options('leaks', true),
+      el('p', { textContent: tr('כל כמה זמן להתעדכן?', 'How often to check in?') }), options('reminderDays')]
+  ][step]();
+  const go = to => { quiz.step = to; drawQuiz(); };
+  $('onboard').replaceChildren(
+    el('p', { className: 'muted', textContent: tr(`שלב ${step + 1} מתוך 4`, `Step ${step + 1} of 4`) }),
+    el('h2', { id: 'onboardTitle', textContent: title }),
+    ...body,
+    button(step < 3 ? tr('הבא', 'Next') : tr('שמירה', 'Save'), 'btn', () => step < 3 ? go(step + 1) : saveQuiz()),
+    ...(step ? [button(tr('חזרה', 'Back'), 'btn secondary', () => go(step - 1))] : []),
+    button(tr('דלג לעת עתה', 'Skip for now'), 'btn secondary', () => $('onboard').close()));
+}
+
+function openQuiz() {
+  quiz = { step: 0, data: { context: [], leaks: [], ...settings.profile } };
+  drawQuiz();
+  $('onboard').showModal();
+}
+
+async function saveQuiz() {
+  const profile = { ...quiz.data, completed: true, dismissed: false };
+  try {
+    await updateSettings(s => ({ ...s, profile }));
+    quiz = null;
+    $('onboard').close();
+    await render();
+  } catch (e) { setStatus(tr('השמירה נכשלה: ', 'Saving failed: ') + e.message); }
+}
+
+// כל סגירה בלי שמירה (דילוג, Escape) נחשבת דילוג; פרופיל שהושלם לא משתנה
+$('onboard').addEventListener('close', async () => {
+  if (!quiz) return;
+  quiz = null;
+  if (settings.profile?.completed || settings.profile?.dismissed) return;
+  try {
+    await updateSettings(s => ({ ...s, profile: { ...s.profile, dismissed: true } }));
+    await render();
+  } catch (e) { console.error(e); }
+});
+
+// קופץ פעם אחת, ורק אחרי שמסך הכניסה או חלון אחר נסגרו
+function maybeOnboard() {
+  if (settings.profile?.completed || settings.profile?.dismissed) return;
+  const other = document.querySelector('dialog[open]');
+  if (other) other.addEventListener('close', maybeOnboard, { once: true });
+  else openQuiz();
+}
+$('profileEdit').addEventListener('click', openQuiz);
+
 applyLanguage();
 
 (async () => {
@@ -3679,6 +4479,7 @@ applyLanguage();
     const missing = DEFAULT_SETTINGS.categories.filter(c => !settings.categories.includes(c));
     if (missing.length) await saveSettings({ ...settings, categories: [...settings.categories, ...missing] });
     await render();
+    maybeOnboard();
     // מבקשים מהדפדפן לא למחוק את הנתונים אוטומטית
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   } catch (e) {
